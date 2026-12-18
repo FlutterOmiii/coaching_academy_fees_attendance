@@ -125,9 +125,7 @@
                         <tr>
                             <td data-label="">
                                 <div class="flex items-center gap-3">
-                                    <span class="grid text-xs font-bold rounded-full w-9 h-9 shrink-0 place-content-center bg-primary/10 text-primary">
-                                        {{ strtoupper(substr($student->first_name, 0, 1) . substr($student->last_name, 0, 1)) }}
-                                    </span>
+                                    <x-admin.student-avatar :student="$student" size="md" />
                                     <div class="min-w-0">
                                         <a href="{{ route('admin.students.show', $student) }}"
                                             class="text-base font-semibold hover:text-primary">{{ $student->full_name }}</a>

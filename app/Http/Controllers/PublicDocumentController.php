@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coach;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
 use App\Models\MatchFee;
 use App\Models\Setting;
+use App\Support\Documents\DocumentRenderer;
+use Illuminate\Support\Facades\URL;
 
 /**
- * Guardian-facing fee documents behind signed URLs (no login). Each method
- * flattens one record into the shared public document template, so every
- * receipt and invoice a parent opens from WhatsApp looks the same.
+ * Documents opened from WhatsApp behind signed URLs (no login): receipts use
+ * the compact public template; invoices and salary slips use the full
+ * professional documents (page + PDF) shared with the admin screens.
  */
 class PublicDocumentController extends Controller
 {
@@ -66,36 +69,35 @@ class PublicDocumentController extends Controller
         ]);
     }
 
-    /** Monthly fee invoice / bill. */
+    /** Monthly fee invoice — the full professional document, with a PDF download. */
     public function invoice(FeeInvoice $invoice)
     {
-        $invoice->load('student', 'batch');
-        $currency = Setting::get('currency_symbol', '₹');
-        $money = fn ($v) => $currency.number_format((float) $v, 2);
-        $balance = (float) $invoice->balance_amount;
-
-        return view('public.document', [
-            'docTitle' => 'Fee Invoice',
-            'docNo' => $invoice->invoice_no,
-            'docDate' => $invoice->issue_date?->format('d M Y'),
-            'student' => $invoice->student,
-            'badge' => $balance <= 0 ? 'Fully Paid' : 'Payment Due',
-            'badgeTone' => $balance <= 0 ? 'paid' : 'due',
-            'rows' => array_filter([
-                'For the month of' => $invoice->period_label,
-                'Batch' => $invoice->batch?->name,
-                'Fee Amount' => $money($invoice->amount),
-                'Discount' => (float) $invoice->discount > 0 ? '− '.$money($invoice->discount) : null,
-                'Late Fee' => (float) $invoice->late_fee > 0 ? '+ '.$money($invoice->late_fee) : null,
-                'Total' => $money($invoice->total_amount),
-                'Paid' => $money($invoice->paid_amount),
-                'Due Date' => $invoice->due_date?->format('d M Y'),
-            ]),
-            'amountLabel' => $balance <= 0 ? 'Total Paid' : 'Balance Payable',
-            'amount' => $balance <= 0 ? $money($invoice->total_amount) : $money($balance),
-            'footNote' => $balance <= 0
-                ? 'This invoice is fully settled. Thank you!'
-                : 'Kindly pay before '.$invoice->due_date?->format('d M Y').'. Please ignore if already paid.',
+        return DocumentRenderer::invoiceView($invoice, [
+            ['label' => '⬇ Download PDF', 'href' => URL::signedRoute('public.invoice.pdf', ['invoice' => $invoice->id]), 'kind' => 'primary'],
         ]);
+    }
+
+    public function invoicePdf(FeeInvoice $invoice)
+    {
+        return DocumentRenderer::invoicePdf($invoice);
+    }
+
+    /** A coach's salary slip for one month (YYYY-MM), sent on WhatsApp. */
+    public function salarySlip(Coach $coach, string $month)
+    {
+        $when = DocumentRenderer::parseMonth($month);
+        DocumentRenderer::assertSlipExists($coach, $when);
+
+        return DocumentRenderer::slipView($coach, $when, [
+            ['label' => '⬇ Download PDF', 'href' => URL::signedRoute('public.salary-slip.pdf', ['coach' => $coach->id, 'month' => $month]), 'kind' => 'primary'],
+        ]);
+    }
+
+    public function salarySlipPdf(Coach $coach, string $month)
+    {
+        $when = DocumentRenderer::parseMonth($month);
+        DocumentRenderer::assertSlipExists($coach, $when);
+
+        return DocumentRenderer::slipPdf($coach, $when);
     }
 }

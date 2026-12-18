@@ -11,6 +11,7 @@ use App\Models\FeeStructure;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Services\FeeBook;
+use App\Support\Documents\DocumentRenderer;
 use App\Support\WhatsApp;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -166,7 +167,7 @@ class FeeController extends Controller
     public function invoices(Request $request)
     {
         $invoices = FeeInvoice::query()
-            ->with(['student:id,first_name,last_name,student_code', 'batch:id,name'])
+            ->with(['student:id,first_name,last_name,student_code,photo', 'batch:id,name'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('batch_id'), fn ($q) => $q->where('batch_id', $request->batch_id))
             ->when($request->filled('month'), function ($q) use ($request) {
@@ -323,6 +324,27 @@ class FeeController extends Controller
             // Sends the bill (with its public link) to the guardian on WhatsApp.
             'waLink' => WhatsApp::link($invoice->student?->guardian_phone, $invoice->reminderMessage()),
         ]);
+    }
+
+    /** The printable invoice — exactly what the parent receives. */
+    public function invoiceDocument(FeeInvoice $invoice)
+    {
+        $invoice->loadMissing('student');
+        $toolbar = [
+            ['label' => '← Back to invoice', 'href' => route('admin.fees.invoices.show', $invoice)],
+            ['label' => '⬇ Download PDF', 'href' => route('admin.fees.invoices.pdf', $invoice), 'kind' => 'primary'],
+        ];
+
+        if ($wa = WhatsApp::link($invoice->student?->guardian_phone, $invoice->shareMessage())) {
+            $toolbar[] = ['label' => '📲 Send to Parent', 'href' => $wa, 'kind' => 'wa', 'blank' => true];
+        }
+
+        return DocumentRenderer::invoiceView($invoice, $toolbar);
+    }
+
+    public function invoicePdf(FeeInvoice $invoice)
+    {
+        return DocumentRenderer::invoicePdf($invoice);
     }
 
     public function destroyInvoice(FeeInvoice $invoice)

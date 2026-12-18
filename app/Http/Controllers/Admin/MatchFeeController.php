@@ -84,7 +84,7 @@ class MatchFeeController extends Controller
     /** Match → selected students → payment status, with one-tap collection. */
     public function show(FeeMatch $match)
     {
-        $match->load(['fees.student:id,first_name,last_name,student_code,guardian_name,guardian_phone', 'fees.collectedBy:id,name']);
+        $match->load(['fees.student:id,first_name,last_name,student_code,guardian_name,guardian_phone,photo', 'fees.collectedBy:id,name']);
 
         $fees = $match->fees->sortBy(fn (MatchFee $f) => $f->student?->full_name)->values();
 
@@ -213,7 +213,7 @@ class MatchFeeController extends Controller
             : null;
 
         $records = MatchFee::query()
-            ->with(['match:id,title,match_date', 'student:id,first_name,last_name,student_code,guardian_name,guardian_phone'])
+            ->with(['match:id,title,match_date', 'student:id,first_name,last_name,student_code,guardian_name,guardian_phone,photo'])
             ->when($request->filled('fee_match_id'), fn ($q) => $q->where('fee_match_id', $request->fee_match_id))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('search'), fn ($q) => $q->whereHas(

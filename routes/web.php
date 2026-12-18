@@ -39,6 +39,13 @@ Route::middleware('signed')->group(function () {
         ->name('public.match-receipt');
     Route::get('invoice/{invoice}', [\App\Http\Controllers\PublicDocumentController::class, 'invoice'])
         ->name('public.invoice');
+    Route::get('invoice/{invoice}/pdf', [\App\Http\Controllers\PublicDocumentController::class, 'invoicePdf'])
+        ->name('public.invoice.pdf');
+    // Coach salary slip for one month, e.g. salary-slip/12/2026-12.
+    Route::get('salary-slip/{coach}/{month}', [\App\Http\Controllers\PublicDocumentController::class, 'salarySlip'])
+        ->where('month', '\d{4}-\d{2}')->name('public.salary-slip');
+    Route::get('salary-slip/{coach}/{month}/pdf', [\App\Http\Controllers\PublicDocumentController::class, 'salarySlipPdf'])
+        ->where('month', '\d{4}-\d{2}')->name('public.salary-slip.pdf');
 });
 
 /*
@@ -187,6 +194,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('fees/invoices', [FeeController::class, 'invoices'])->name('fees.invoices');
             Route::get('fees/invoices/create', [FeeController::class, 'createInvoice'])->name('fees.invoices.create');
             Route::get('fees/invoices/{invoice}', [FeeController::class, 'showInvoice'])->name('fees.invoices.show');
+            Route::get('fees/invoices/{invoice}/document', [FeeController::class, 'invoiceDocument'])
+                ->name('fees.invoices.document');
+            Route::get('fees/invoices/{invoice}/pdf', [FeeController::class, 'invoicePdf'])
+                ->name('fees.invoices.pdf');
             Route::get('fees/receipts/{payment}', [FeeController::class, 'receipt'])->name('fees.receipt');
         });
 
@@ -247,6 +258,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->name('expenses.salaries');
             Route::get('expenses/salaries/{coach}', [CoachSalaryController::class, 'history'])
                 ->name('expenses.salaries.history');
+            Route::get('expenses/salaries/{coach}/slip/{month}', [CoachSalaryController::class, 'slip'])
+                ->where('month', '\d{4}-\d{2}')->name('expenses.salaries.slip');
+            Route::get('expenses/salaries/{coach}/slip/{month}/pdf', [CoachSalaryController::class, 'slipPdf'])
+                ->where('month', '\d{4}-\d{2}')->name('expenses.salaries.slip.pdf');
         });
 
         Route::middleware('ability:expenses.manage')->group(function () {
@@ -298,6 +313,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('ability:settings.manage')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+            Route::put('settings/documents', [SettingController::class, 'updateDocuments'])
+                ->name('settings.documents');
             Route::put('settings/profile', [SettingController::class, 'updateProfile'])
                 ->name('settings.profile');
         });

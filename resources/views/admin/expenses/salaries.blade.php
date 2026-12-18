@@ -37,7 +37,10 @@
                         <p class="text-xs text-white-dark">Send them the payment confirmation on WhatsApp now.</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    @if ($wa['slip'] ?? null)
+                        <a href="{{ $wa['slip'] }}" class="btn btn-outline-primary">🧾 View Salary Slip</a>
+                    @endif
                     @if ($wa['link'])
                         <a href="{{ $wa['link'] }}" target="_blank" rel="noopener" class="btn btn-success">
                             💬 Message {{ \Illuminate\Support\Str::before($wa['coach'], ' ') }} on WhatsApp
@@ -158,6 +161,11 @@
                                         @endability
                                         <a href="{{ route('admin.expenses.salaries.history', $coach) }}"
                                             class="btn btn-outline-primary btn-sm">📜 History</a>
+                                        @if ($row['payments'] > 0)
+                                            <a href="{{ route('admin.expenses.salaries.slip', [$coach, $month->format('Y-m')]) }}"
+                                                title="Salary slip for {{ $month->format('F Y') }}"
+                                                class="btn btn-outline-info btn-sm">🧾 Slip</a>
+                                        @endif
                                         @if ($row['wa_link'])
                                             <a href="{{ $row['wa_link'] }}" target="_blank" rel="noopener"
                                                 title="Send this month's payment confirmation on WhatsApp"

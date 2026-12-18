@@ -51,14 +51,7 @@
                         <tr class="{{ $row['is_today'] ? '!bg-danger/10' : ($row['is_tomorrow'] ? '!bg-warning/10' : '') }}">
                             <td data-label="">
                                 <div class="flex items-center gap-3 {{ $s->status !== 'active' ? 'opacity-50' : '' }}">
-                                    @if ($s->photo)
-                                        <img src="{{ \App\Helpers\StorageHelper::url($s->photo) }}" alt=""
-                                            class="object-cover rounded-full w-9 h-9 shrink-0" />
-                                    @else
-                                        <span class="grid w-9 h-9 text-xs font-bold rounded-full shrink-0 place-content-center bg-primary/10 text-primary">
-                                            {{ strtoupper(substr($s->first_name, 0, 1) . substr($s->last_name, 0, 1)) }}
-                                        </span>
-                                    @endif
+                                    <x-admin.student-avatar :student="$s" />
                                     <div class="min-w-0">
                                         <a href="{{ route('admin.students.show', $s) }}"
                                             class="font-semibold truncate dark:text-white-light hover:text-primary">

@@ -157,9 +157,14 @@
                             @forelse ($students as $student)
                                 <tr>
                                     <td>
-                                        <a href="{{ route('admin.students.show', $student) }}"
-                                            class="font-semibold hover:text-primary">{{ $student->full_name }}</a>
-                                        <div class="text-xs text-white-dark">{{ $student->student_code }}</div>
+                                        <div class="flex items-center gap-3">
+                                            <x-admin.student-avatar :student="$student" />
+                                            <div class="min-w-0">
+                                                <a href="{{ route('admin.students.show', $student) }}"
+                                                    class="font-semibold hover:text-primary">{{ $student->full_name }}</a>
+                                                <div class="text-xs text-white-dark">{{ $student->student_code }}</div>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td>{{ $student->age }}</td>
                                     <td><span class="text-xs">{{ $student->playing_role_label }}</span></td>

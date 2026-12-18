@@ -1,5 +1,6 @@
 @php
     $admin = auth('admin')->user();
+    $sigUrl = ($docs['signature_image'] ?? null) ? \App\Helpers\StorageHelper::url($docs['signature_image']) : null;
     $logoUrl = $settings['academy_logo'] ? \App\Helpers\StorageHelper::url($settings['academy_logo']) : null;
 @endphp
 
@@ -109,6 +110,100 @@
                 </div>
 
                 <button class="w-full btn btn-secondary">Update Profile</button>
+            </form>
+        </div>
+
+
+        {{-- ------------------------------------- Documents & contact details --}}
+        <div class="panel lg:col-span-2">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-lg">🧾</span>
+                <h5 class="text-lg font-semibold dark:text-white-light">Invoice &amp; Salary Slip Details</h5>
+            </div>
+            <p class="mb-5 text-xs text-white-dark">
+                Printed on the letterhead and footer of every fee invoice (sent to parents) and coach salary slip.
+            </p>
+
+            <form method="POST" action="{{ route('admin.settings.documents') }}" enctype="multipart/form-data"
+                class="grid grid-cols-1 gap-5 lg:grid-cols-2" x-data="{ sigPreview: @js($sigUrl), removeSig: false }">
+                @csrf @method('PUT')
+
+                <div class="space-y-5">
+                    <x-admin.field label="Address" name="academy_address" hint="Shown under the academy name">
+                        <textarea name="academy_address" id="academy_address" rows="2" maxlength="255" class="form-textarea"
+                            placeholder="Street, area, city, state, PIN">{{ old('academy_address', $docs['academy_address']) }}</textarea>
+                    </x-admin.field>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <x-admin.field label="Phone" name="academy_phone">
+                            <input type="text" name="academy_phone" id="academy_phone" class="form-input" maxlength="30"
+                                value="{{ old('academy_phone', $docs['academy_phone']) }}" placeholder="+91 98xxx xxxxx" />
+                        </x-admin.field>
+                        <x-admin.field label="Email" name="academy_email">
+                            <input type="email" name="academy_email" id="academy_email" class="form-input" maxlength="100"
+                                value="{{ old('academy_email', $docs['academy_email']) }}" placeholder="accounts@academy.com" />
+                        </x-admin.field>
+                    </div>
+
+                    <x-admin.field label="Website" name="academy_website">
+                        <input type="text" name="academy_website" id="academy_website" class="form-input" maxlength="100"
+                            value="{{ old('academy_website', $docs['academy_website']) }}" placeholder="www.youracademy.in" />
+                    </x-admin.field>
+
+                    <x-admin.field label="How to Pay" name="payment_instructions"
+                        hint="Shown on unpaid invoices — UPI ID, bank account, IFSC, anything parents need to pay you">
+                        <textarea name="payment_instructions" id="payment_instructions" rows="4" maxlength="600" class="form-textarea"
+                            placeholder="UPI: academy@bank&#10;Bank: HDFC · A/c 0000 0000 0000 · IFSC HDFC0000000">{{ old('payment_instructions', $docs['payment_instructions']) }}</textarea>
+                    </x-admin.field>
+                </div>
+
+                <div class="space-y-5">
+                    <x-admin.field label="Terms & Notes" name="invoice_terms" hint="Printed at the bottom of every invoice">
+                        <textarea name="invoice_terms" id="invoice_terms" rows="3" maxlength="600"
+                            class="form-textarea">{{ old('invoice_terms', $docs['invoice_terms']) }}</textarea>
+                    </x-admin.field>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <x-admin.field label="Signatory Name" name="signatory_name" hint="Who signs the documents">
+                            <input type="text" name="signatory_name" id="signatory_name" class="form-input" maxlength="80"
+                                value="{{ old('signatory_name', $docs['signatory_name']) }}" placeholder="e.g. Deepak Patil" />
+                        </x-admin.field>
+                        <x-admin.field label="Signatory Title" name="signatory_title">
+                            <input type="text" name="signatory_title" id="signatory_title" class="form-input" maxlength="60"
+                                value="{{ old('signatory_title', $docs['signatory_title']) }}" placeholder="Academy Director" />
+                        </x-admin.field>
+                    </div>
+
+                    {{-- Signature image --}}
+                    <div>
+                        <p class="mb-1 text-sm font-semibold dark:text-white-light">Signature Image <span class="font-normal text-white-dark">(optional)</span></p>
+                        <p class="mb-3 text-xs text-white-dark">A clear PNG on a white or transparent background. Leave empty to print a blank signing line.</p>
+                        <div class="flex items-center gap-4">
+                            <div class="grid overflow-hidden border-2 border-dashed rounded-xl place-content-center shrink-0 border-[#e0e6ed] dark:border-[#253b5e] bg-white" style="width: 144px; height: 64px;">
+                                <template x-if="sigPreview && !removeSig">
+                                    <img :src="sigPreview" alt="Signature" class="object-contain" style="width: 144px; height: 64px;" />
+                                </template>
+                                <template x-if="!sigPreview || removeSig">
+                                    <span class="text-xs text-white-dark">No signature</span>
+                                </template>
+                            </div>
+                            <div class="space-y-2">
+                                <input type="file" name="signature" accept="image/*" class="form-input text-sm !p-1.5"
+                                    @change="const f = $event.target.files[0]; if (f) { sigPreview = URL.createObjectURL(f); removeSig = false; }" />
+                                @if ($sigUrl)
+                                    <label class="flex items-center gap-2 text-xs cursor-pointer text-danger">
+                                        <input type="checkbox" name="remove_signature" value="1" x-model="removeSig" class="form-checkbox" />
+                                        Remove current signature
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <button class="w-full btn btn-primary">Save Invoice &amp; Slip Details</button>
+                </div>
             </form>
         </div>
 

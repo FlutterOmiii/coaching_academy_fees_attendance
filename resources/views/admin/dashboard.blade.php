@@ -315,14 +315,7 @@
                         @php $s = $row['student']; @endphp
                         <div class="flex items-center gap-3 py-2.5 border-b border-white-light dark:border-[#1b2e4b] last:border-0 rounded-md px-2 -mx-2
                             {{ $row['is_today'] ? 'bg-danger/10' : ($row['is_tomorrow'] ? 'bg-warning/10' : '') }}">
-                            @if ($s->photo)
-                                <img src="{{ \App\Helpers\StorageHelper::url($s->photo) }}" alt=""
-                                    class="object-cover w-9 h-9 rounded-full shrink-0" />
-                            @else
-                                <span class="grid w-9 h-9 text-xs font-bold rounded-full shrink-0 place-content-center bg-primary/10 text-primary">
-                                    {{ strtoupper(substr($s->first_name, 0, 1) . substr($s->last_name, 0, 1)) }}
-                                </span>
-                            @endif
+                            <x-admin.student-avatar :student="$s" />
                             <div class="flex-1 min-w-0 {{ $row['is_past'] ? 'opacity-60' : '' }}">
                                 <a href="{{ route('admin.students.show', $s) }}"
                                     class="font-semibold truncate dark:text-white-light hover:text-primary">
@@ -378,6 +371,7 @@
             <h5 class="mb-5 text-lg font-semibold dark:text-white-light">Recent Payments</h5>
             @forelse ($recentPayments as $payment)
                 <div class="flex items-center gap-3 py-3 border-b border-white-light dark:border-[#1b2e4b] last:border-0">
+                    <x-admin.student-avatar :student="$payment->student" />
                     <div class="flex-1 min-w-0">
                         <div class="font-semibold truncate dark:text-white-light">
                             {{ $payment->student?->full_name ?? 'Unknown student' }}
@@ -401,6 +395,7 @@
             </div>
             @forelse ($topDefaulters as $row)
                 <div class="flex items-center gap-3 py-3 border-b border-white-light dark:border-[#1b2e4b] last:border-0">
+                    <x-admin.student-avatar :student="$row->student" />
                     <div class="flex-1 min-w-0">
                         <div class="font-semibold truncate dark:text-white-light">
                             {{ $row->student?->full_name ?? 'Unknown student' }}

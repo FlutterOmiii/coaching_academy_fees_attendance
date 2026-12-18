@@ -323,7 +323,7 @@ class DashboardMetrics
     public function recentPayments(int $limit = 5): Collection
     {
         return FeePayment::completed()
-            ->with('student:id,first_name,last_name,student_code')
+            ->with('student:id,first_name,last_name,student_code,photo')
             ->latest('payment_date')
             ->latest('id')
             ->limit($limit)
@@ -336,7 +336,7 @@ class DashboardMetrics
         return FeeInvoice::query()
             ->outstanding()
             ->select('student_id', DB::raw('SUM(balance_amount) AS due'), DB::raw('COUNT(*) AS invoices'))
-            ->with('student:id,first_name,last_name,student_code,guardian_phone')
+            ->with('student:id,first_name,last_name,student_code,guardian_phone,photo')
             ->groupBy('student_id')
             ->orderByDesc('due')
             ->limit($limit)

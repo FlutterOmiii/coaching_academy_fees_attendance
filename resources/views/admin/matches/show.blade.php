@@ -113,11 +113,16 @@
                             @forelse ($batting as $p)
                                 <tr>
                                     <td>
-                                        <a href="{{ route('admin.students.show', $p->student_id) }}"
-                                            class="text-sm font-semibold hover:text-primary">{{ $p->student?->full_name }}</a>
-                                        @if ($p->batting_position)
-                                            <span class="text-xs text-white-dark">#{{ $p->batting_position }}</span>
-                                        @endif
+                                        <div class="flex items-center gap-3">
+                                            <x-admin.student-avatar :student="$p->student" />
+                                            <div>
+                                                <a href="{{ route('admin.students.show', $p->student_id) }}"
+                                                    class="text-sm font-semibold hover:text-primary">{{ $p->student?->full_name }}</a>
+                                                @if ($p->batting_position)
+                                                    <span class="text-xs text-white-dark">#{{ $p->batting_position }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
                                     </td>
                                     <td class="font-bold text-right">{{ $p->runs_scored }}</td>
                                     <td class="text-right">{{ $p->balls_faced }}</td>
@@ -162,8 +167,11 @@
                                 @foreach ($bowling as $p)
                                     <tr>
                                         <td>
-                                            <a href="{{ route('admin.students.show', $p->student_id) }}"
-                                                class="text-sm font-semibold hover:text-primary">{{ $p->student?->full_name }}</a>
+                                            <div class="flex items-center gap-3">
+                                                <x-admin.student-avatar :student="$p->student" />
+                                                <a href="{{ route('admin.students.show', $p->student_id) }}"
+                                                    class="text-sm font-semibold hover:text-primary">{{ $p->student?->full_name }}</a>
+                                            </div>
                                         </td>
                                         <td class="text-right">{{ $p->overs_bowled }}</td>
                                         <td class="text-right">{{ $p->maidens }}</td>

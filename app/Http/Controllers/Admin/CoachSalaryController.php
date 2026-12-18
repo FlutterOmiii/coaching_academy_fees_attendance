@@ -7,7 +7,9 @@ use App\Models\Coach;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Setting;
+use App\Support\Documents\DocumentRenderer;
 use App\Support\WhatsApp;
+use Illuminate\Support\Facades\URL;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -123,6 +125,7 @@ class CoachSalaryController extends Controller
             ->with('salary_wa', [
                 'coach' => $coach->full_name,
                 'link' => WhatsApp::link($coach->phone, $this->message($coach, $expense)),
+                'slip' => route('admin.expenses.salaries.slip', [$coach, $salaryMonth->format('Y-m')]),
             ]);
     }
 
@@ -149,6 +152,36 @@ class CoachSalaryController extends Controller
             'yearPaid' => (float) Expense::salaries()->where('coach_id', $coach->id)
                 ->whereYear('salary_month', now()->year)->sum('amount'),
         ]);
+    }
+
+    /** Printable salary slip for one month (YYYY-MM). */
+    public function slip(Coach $coach, string $month)
+    {
+        $when = DocumentRenderer::parseMonth($month);
+        DocumentRenderer::assertSlipExists($coach, $when);
+
+        $toolbar = [
+            ['label' => '← Salary history', 'href' => route('admin.expenses.salaries.history', $coach)],
+            ['label' => '⬇ Download PDF', 'href' => route('admin.expenses.salaries.slip.pdf', [$coach, $month]), 'kind' => 'primary'],
+        ];
+
+        // Send the slip to the coach (their WhatsApp message carries the signed link).
+        $payment = Expense::salaries()->where('coach_id', $coach->id)
+            ->whereYear('salary_month', $when->year)->whereMonth('salary_month', $when->month)
+            ->latest('id')->first();
+        if ($payment && ($wa = WhatsApp::link($coach->phone, $this->message($coach, $payment)))) {
+            $toolbar[] = ['label' => '📲 Send to Coach', 'href' => $wa, 'kind' => 'wa', 'blank' => true];
+        }
+
+        return DocumentRenderer::slipView($coach, $when, $toolbar);
+    }
+
+    public function slipPdf(Coach $coach, string $month)
+    {
+        $when = DocumentRenderer::parseMonth($month);
+        DocumentRenderer::assertSlipExists($coach, $when);
+
+        return DocumentRenderer::slipPdf($coach, $when);
     }
 
     /** Change a coach's default monthly salary from the salaries screen. */
@@ -180,6 +213,15 @@ class CoachSalaryController extends Controller
 
         if ($payment->reference_no) {
             $lines[] = 'Ref: '.$payment->reference_no;
+        }
+
+        if ($payment->salary_month) {
+            $lines[] = '';
+            $lines[] = '📄 Your salary slip:';
+            $lines[] = URL::signedRoute('public.salary-slip', [
+                'coach' => $coach->id,
+                'month' => $payment->salary_month->format('Y-m'),
+            ]);
         }
 
         $lines[] = '';

@@ -228,6 +228,31 @@ class FeeInvoice extends Model
             ."*{$academy}*";
     }
 
+    /**
+     * Neutral "here is your invoice" message — unlike reminderMessage() it is
+     * correct for a paid invoice too, so the document screen can always offer it.
+     */
+    public function shareMessage(): string
+    {
+        $academy = Setting::get('academy_name', 'our academy');
+        $currency = Setting::get('currency_symbol', '₹');
+        $guardian = $this->student?->guardian_name ?: 'Parent';
+        $child = $this->student?->full_name ?: 'your child';
+        $link = \Illuminate\Support\Facades\URL::signedRoute('public.invoice', ['invoice' => $this->id]);
+
+        $status = (float) $this->balance_amount <= 0
+            ? 'It is *fully paid* — thank you!'
+            : 'The balance payable is *'.$currency.number_format((float) $this->balance_amount, 2).'*, due on *'.$this->due_date?->format('d M Y').'*.';
+
+        return "Dear {$guardian},\n\n"
+            ."Warm greetings from *{$academy}*. "
+            ."Please find the fee invoice *{$this->invoice_no}* for *{$child}* "
+            ."for the month of *{$this->period_label}*. {$status}\n\n"
+            ."📄 View / download the invoice:\n{$link}\n\n"
+            ."*Warm regards,*\n"
+            ."*{$academy}*";
+    }
+
     public static function nextInvoiceNo(): string
     {
         $last = static::max('id') ?? 0;

@@ -85,7 +85,12 @@
                         <tbody>
                             @foreach ($session->attendances as $row)
                                 <tr>
-                                    <td class="font-semibold">{{ $row->student?->full_name }}</td>
+                                    <td>
+                                        <div class="flex items-center gap-3">
+                                            <x-admin.student-avatar :student="$row->student" />
+                                            <span class="font-semibold">{{ $row->student?->full_name }}</span>
+                                        </div>
+                                    </td>
                                     <td><x-admin.status-badge :status="$row->status" /></td>
                                     <td class="text-xs">{{ $row->check_in ?? '—' }}</td>
                                     <td class="text-xs text-white-dark">{{ $row->remarks ?: '—' }}</td>

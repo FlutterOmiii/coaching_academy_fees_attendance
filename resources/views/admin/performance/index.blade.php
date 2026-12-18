@@ -68,10 +68,15 @@
                                 </span>
                             </td>
                             <td>
-                                <a href="{{ route('admin.performance.show', $player) }}"
-                                    class="font-semibold hover:text-primary">{{ $player->full_name }}</a>
-                                <div class="text-xs text-white-dark">
-                                    {{ $player->student_code }} · {{ $player->playing_role_label }}
+                                <div class="flex items-center gap-3">
+                                    <x-admin.student-avatar :student="$player" />
+                                    <div class="min-w-0">
+                                        <a href="{{ route('admin.performance.show', $player) }}"
+                                            class="font-semibold hover:text-primary">{{ $player->full_name }}</a>
+                                        <div class="text-xs text-white-dark">
+                                            {{ $player->student_code }} · {{ $player->playing_role_label }}
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                             <td class="text-right">{{ $player->matches }}</td>

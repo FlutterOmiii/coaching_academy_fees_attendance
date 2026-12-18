@@ -80,6 +80,11 @@
                             </td>
                             <td class="cell-actions" data-label="">
                                 <div class="flex flex-wrap items-center gap-2 md:justify-center">
+                                    @if ($p->salary_month)
+                                        <a href="{{ route('admin.expenses.salaries.slip', [$coach, $p->salary_month->format('Y-m')]) }}"
+                                            title="Salary slip for {{ $p->salary_month->format('F Y') }}"
+                                            class="btn btn-outline-info btn-sm">🧾 Slip</a>
+                                    @endif
                                     @if ($waLinks[$p->id] ?? null)
                                         <a href="{{ $waLinks[$p->id] }}" target="_blank" rel="noopener"
                                             title="Send this payment's confirmation on WhatsApp"

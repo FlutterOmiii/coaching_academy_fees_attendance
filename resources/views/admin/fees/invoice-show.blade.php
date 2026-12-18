@@ -11,6 +11,12 @@
 
     <x-admin.page-header :title="$invoice->invoice_no" :subtitle="$invoice->student?->full_name . ' · ' . $invoice->period_label" :breadcrumbs="$crumbs">
         <x-slot:actions>
+            <a href="{{ route('admin.fees.invoices.document', $invoice) }}" class="btn btn-primary btn-sm">
+                🧾 Invoice &amp; Print
+            </a>
+            <a href="{{ route('admin.fees.invoices.pdf', $invoice) }}" class="btn btn-outline-primary btn-sm">
+                ⬇ PDF
+            </a>
             @if (($waLink ?? null) && $invoice->balance_amount > 0)
                 <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-success btn-sm">
                     📲 Send Invoice on WhatsApp

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Helpers\StorageHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\AcademyProfile;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -24,6 +25,18 @@ class SettingController extends Controller
                 'academy_logo' => Setting::get('academy_logo'),
                 'currency_symbol' => Setting::get('currency_symbol', '₹'),
                 'whatsapp_country_code' => Setting::get('whatsapp_country_code', '91'),
+            ],
+            // Printed on invoices and salary slips.
+            'docs' => [
+                'academy_address' => Setting::get('academy_address', ''),
+                'academy_phone' => Setting::get('academy_phone', ''),
+                'academy_email' => Setting::get('academy_email', ''),
+                'academy_website' => Setting::get('academy_website', ''),
+                'payment_instructions' => Setting::get('payment_instructions', ''),
+                'invoice_terms' => Setting::get('invoice_terms') ?: AcademyProfile::DEFAULT_TERMS,
+                'signatory_name' => Setting::get('signatory_name', ''),
+                'signatory_title' => Setting::get('signatory_title') ?: 'Authorised Signatory',
+                'signature_image' => Setting::get('signature_image'),
             ],
         ]);
     }
@@ -54,6 +67,43 @@ class SettingController extends Controller
         }
 
         return back()->with('success', 'Academy settings saved — the whole software now shows the new branding.');
+    }
+
+    /**
+     * Contact details, payment instructions, terms and signatory — everything
+     * the letterhead and footer of an invoice or salary slip prints.
+     */
+    public function updateDocuments(Request $request)
+    {
+        $data = $request->validate([
+            'academy_address' => 'nullable|string|max:255',
+            'academy_phone' => 'nullable|string|max:30',
+            'academy_email' => 'nullable|email|max:100',
+            'academy_website' => 'nullable|string|max:100',
+            'payment_instructions' => 'nullable|string|max:600',
+            'invoice_terms' => 'nullable|string|max:600',
+            'signatory_name' => 'nullable|string|max:80',
+            'signatory_title' => 'nullable|string|max:60',
+            'signature' => 'nullable|image|max:2048',
+            'remove_signature' => 'nullable|boolean',
+        ]);
+
+        foreach (['academy_address', 'academy_phone', 'academy_email', 'academy_website',
+            'payment_instructions', 'invoice_terms', 'signatory_name', 'signatory_title'] as $key) {
+            Setting::put($key, filled($data[$key] ?? null) ? trim($data[$key]) : null);
+        }
+
+        $current = Setting::get('signature_image');
+
+        if ($request->hasFile('signature')) {
+            StorageHelper::delete($current);
+            Setting::put('signature_image', StorageHelper::upload($request->file('signature'), 'branding'));
+        } elseif ($request->boolean('remove_signature') && $current) {
+            StorageHelper::delete($current);
+            Setting::put('signature_image', null);
+        }
+
+        return back()->with('success', 'Document details saved — new invoices and salary slips will carry them.');
     }
 
     /** The signed-in admin's own display name (the "Welcome back" name), email and phone. */

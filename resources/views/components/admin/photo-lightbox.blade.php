@@ -14,6 +14,17 @@
     }
     .photo-zoom-btn:focus-visible { outline: 2px solid #4361ee; outline-offset: 3px; }
 
+    /* Student avatar: photo or initials, sized without needing a Tailwind rebuild. */
+    .sa {
+        display: inline-grid; place-content: center; flex-shrink: 0; overflow: hidden; border-radius: 9999px;
+        background: rgba(67, 97, 238, .1); color: #4361ee; font-weight: 700; line-height: 1;
+        width: 36px; height: 36px; font-size: 12px;
+    }
+    .sa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sa-md { width: 44px; height: 44px; font-size: 14px; }
+    .sa-lg { width: 64px; height: 64px; font-size: 20px; }
+    button.sa { padding: 0; border: 0; }
+
     .photo-lightbox {
         position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
         align-items: center; justify-content: center;

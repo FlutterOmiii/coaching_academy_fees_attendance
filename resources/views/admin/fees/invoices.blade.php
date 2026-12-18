@@ -77,9 +77,14 @@
                                 <div class="text-xs text-white-dark">{{ $invoice->batch?->name }}</div>
                             </td>
                             <td>
-                                <a href="{{ route('admin.students.show', $invoice->student_id) }}"
-                                    class="text-sm font-semibold hover:text-primary">{{ $invoice->student?->full_name }}</a>
-                                <div class="text-xs text-white-dark">{{ $invoice->student?->student_code }}</div>
+                                <div class="flex items-center gap-3">
+                                    <x-admin.student-avatar :student="$invoice->student" />
+                                    <div class="min-w-0">
+                                        <a href="{{ route('admin.students.show', $invoice->student_id) }}"
+                                            class="text-sm font-semibold hover:text-primary">{{ $invoice->student?->full_name }}</a>
+                                        <div class="text-xs text-white-dark">{{ $invoice->student?->student_code }}</div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="text-sm">{{ $invoice->period_label }}</td>
                             <td class="text-sm">{{ $invoice->due_date->format('d M Y') }}</td>
@@ -90,8 +95,13 @@
                             </td>
                             <td><x-admin.status-badge :status="$invoice->status" /></td>
                             <td>
-                                <a href="{{ route('admin.fees.invoices.show', $invoice) }}"
-                                    class="btn btn-sm btn-outline-primary">View</a>
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('admin.fees.invoices.show', $invoice) }}"
+                                        class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="{{ route('admin.fees.invoices.pdf', $invoice) }}"
+                                        title="Download the invoice as a PDF"
+                                        class="btn btn-sm btn-outline-info">⬇ PDF</a>
+                                </div>
                             </td>
                         </tr>
                     @empty

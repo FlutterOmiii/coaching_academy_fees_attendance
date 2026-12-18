@@ -186,10 +186,15 @@
                                     </td>
                                 @endif
                                 <td data-label="">
-                                    <a href="{{ route('admin.students.show', $student) }}"
-                                        class="text-base font-semibold hover:text-primary">{{ $student->full_name }}</a>
-                                    <div class="text-xs text-white-dark">
-                                        {{ $student->student_code }} · {{ $student->guardian_name }}
+                                    <div class="flex items-center gap-3">
+                                        <x-admin.student-avatar :student="$student" size="md" />
+                                        <div class="min-w-0">
+                                            <a href="{{ route('admin.students.show', $student) }}"
+                                                class="text-base font-semibold hover:text-primary">{{ $student->full_name }}</a>
+                                            <div class="text-xs text-white-dark">
+                                                {{ $student->student_code }} · {{ $student->guardian_name }}
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
                                 <td data-label="Batch"><span class="text-sm">{{ $row['batch']->name ?? '—' }}</span></td>

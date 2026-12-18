@@ -113,9 +113,14 @@
                             @php $s = $row['student']; @endphp
                             <tr>
                                 <td data-label="">
-                                    <a href="{{ route('admin.students.show', $s) }}"
-                                        class="font-semibold dark:text-white-light hover:text-primary">{{ $s->full_name }}</a>
-                                    <div class="text-xs text-white-dark">{{ $s->student_code }} · {{ $s->guardian_name }}</div>
+                                    <div class="flex items-center gap-3">
+                                        <x-admin.student-avatar :student="$s" size="md" />
+                                        <div class="min-w-0">
+                                            <a href="{{ route('admin.students.show', $s) }}"
+                                                class="font-semibold dark:text-white-light hover:text-primary">{{ $s->full_name }}</a>
+                                            <div class="text-xs text-white-dark">{{ $s->student_code }} · {{ $s->guardian_name }}</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="text-sm" data-label="Batch">{{ $row['batch']->name ?? '—' }}</td>
                                 <td data-label="Mobile">

@@ -60,7 +60,7 @@ class MatchController extends Controller
     {
         $match->load([
             'tournament', 'team', 'manOfMatch',
-            'performances.student:id,first_name,last_name,student_code,playing_role',
+            'performances.student:id,first_name,last_name,student_code,playing_role,photo',
         ]);
 
         // Split the scorecard into the two disciplines for display.
