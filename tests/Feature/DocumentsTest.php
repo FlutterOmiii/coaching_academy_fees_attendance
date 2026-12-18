@@ -139,6 +139,8 @@ class DocumentsTest extends TestCase
         $this->assertStringContainsString('application/pdf', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('Invoice-INV-2026-00761.pdf', $response->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF', $response->getContent());
+        // Fonts are subset-embedded, so a PDF stays small enough to send on mobile data.
+        $this->assertLessThan(200 * 1024, strlen($response->getContent()));
     }
 
     public function test_the_admin_can_view_and_download_the_same_invoice(): void
