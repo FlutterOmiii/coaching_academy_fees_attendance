@@ -80,8 +80,12 @@
             <div class="panel">
                 <div class="flex flex-col items-center text-center">
                     @if ($student->photo)
-                        <img src="{{ \App\Helpers\StorageHelper::url($student->photo) }}" alt="{{ $student->full_name }}"
-                            class="object-cover w-24 h-24 rounded-full" />
+                        {{-- Tap the photo to view it full screen. --}}
+                        <button type="button" class="photo-zoom-btn" data-photo-zoom="{{ \App\Helpers\StorageHelper::url($student->photo) }}"
+                            data-caption="{{ $student->full_name }}" aria-label="View {{ $student->full_name }}'s photo full screen">
+                            <img src="{{ \App\Helpers\StorageHelper::url($student->photo) }}" alt="{{ $student->full_name }}"
+                                class="object-cover w-24 h-24 rounded-full" />
+                        </button>
                     @else
                         <span
                             class="grid w-24 h-24 text-2xl font-bold rounded-full place-content-center bg-primary/10 text-primary">

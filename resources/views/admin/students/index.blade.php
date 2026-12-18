@@ -76,10 +76,22 @@
                         <tr>
                             <td data-label="">
                                 <div class="flex items-center gap-3">
-                                    <span
-                                        class="grid text-xs font-bold rounded-full w-9 h-9 shrink-0 place-content-center bg-primary/10 text-primary">
-                                        {{ strtoupper(substr($student->first_name, 0, 1) . substr($student->last_name, 0, 1)) }}
-                                    </span>
+                                    @if ($student->photo)
+                                        {{-- Real photo; tap it to view full screen. --}}
+                                        <button type="button" class="photo-zoom-btn"
+                                            data-photo-zoom="{{ \App\Helpers\StorageHelper::url($student->photo) }}"
+                                            data-caption="{{ $student->full_name }}"
+                                            aria-label="View {{ $student->full_name }}'s photo full screen">
+                                            <img src="{{ \App\Helpers\StorageHelper::url($student->photo) }}"
+                                                alt="{{ $student->full_name }}" loading="lazy" decoding="async"
+                                                class="object-cover rounded-full w-11 h-11" />
+                                        </button>
+                                    @else
+                                        <span
+                                            class="grid text-xs font-bold rounded-full w-11 h-11 shrink-0 place-content-center bg-primary/10 text-primary">
+                                            {{ strtoupper(substr($student->first_name, 0, 1) . substr($student->last_name, 0, 1)) }}
+                                        </span>
+                                    @endif
                                     <div class="min-w-0">
                                         <a href="{{ route('admin.students.show', $student) }}"
                                             class="font-semibold hover:text-primary">{{ $student->full_name }}</a>
