@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('admin.login'));
 
+// Installable-app (PWA) manifest. The service worker itself is the static
+// file public/sw.js so it can control the whole /admin scope.
+Route::get('manifest.webmanifest', [\App\Http\Controllers\PwaController::class, 'manifest'])
+    ->name('pwa.manifest');
+
 // Guardian-facing admission form, opened from the WhatsApp welcome message.
 // The signed URL is unguessable and needs no login; it shows only this one
 // student's admission document.

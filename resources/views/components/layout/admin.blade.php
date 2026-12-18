@@ -9,6 +9,7 @@
     <meta name='viewport' content='width=device-width, initial-scale=1' />
     <link rel="icon" type="image/svg" href="/favicon.svg" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <x-pwa.head />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -165,6 +166,7 @@
     <script defer src="/assets/js/alpine-focus.min.js"></script>
     <script defer src="/assets/js/alpine.min.js"></script>
     <script src="/assets/js/custom.js"></script>
+    <x-pwa.install />
 
     @stack('scripts')
 </body>

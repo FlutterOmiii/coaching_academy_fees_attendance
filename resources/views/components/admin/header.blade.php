@@ -122,6 +122,7 @@
                                 </a>
                             </li>
                         @endability
+                        <x-pwa.install-button variant="menu" />
                         <li class="border-t border-white-light dark:border-white-light/10">
                             <form action="{{ route('admin.logout') }}" method="POST">
                                 @csrf

@@ -144,6 +144,8 @@
                                 <button type="submit" class="w-full btn btn-primary btn-lg">Sign In</button>
                             </form>
 
+                            <x-pwa.install-button class="block" />
+
                             <p class="pt-6 mt-8 text-xs text-center border-t text-white-dark border-black/5 dark:border-white/10">
                                 🔒 Secured with encrypted, role-based access.
                             </p>

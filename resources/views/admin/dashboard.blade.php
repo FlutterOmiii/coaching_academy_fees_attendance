@@ -26,9 +26,12 @@
                 {{ now()->format('l, d M Y') }}
             </p>
         </div>
-        <span class="badge bg-primary/10 text-primary text-xs font-semibold px-3 py-1.5 rounded-full">
-            {{ auth('admin')->user()->role_label }}
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-pwa.install-button class="sm" />
+            <span class="badge bg-primary/10 text-primary text-xs font-semibold px-3 py-1.5 rounded-full">
+                {{ auth('admin')->user()->role_label }}
+            </span>
+        </div>
     </div>
 
     {{-- 🎂 Birthday heads-up: shows on the day and the day before (admin only). --}}
