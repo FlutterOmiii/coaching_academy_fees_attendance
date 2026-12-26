@@ -607,13 +607,28 @@ class FeeController extends Controller
 
     public function receipt(FeePayment $payment)
     {
-        $payment->load(['student', 'invoice.batch', 'receivedBy']);
+        $payment->loadMissing('student', 'invoice');
 
-        return view('admin.fees.receipt', [
-            'payment' => $payment,
-            // One tap sends the receipt to the guardian on WhatsApp.
-            'waLink' => WhatsApp::link($payment->student?->guardian_phone, $payment->receiptMessage()),
-        ]);
+        $toolbar = [
+            ['label' => '← Fee Collection', 'href' => route('admin.fees.index')],
+            ['label' => '⬇ Download PDF', 'href' => route('admin.fees.receipt.pdf', $payment), 'kind' => 'primary'],
+        ];
+
+        // One tap sends the receipt to the guardian on WhatsApp.
+        if ($wa = WhatsApp::link($payment->student?->guardian_phone, $payment->receiptMessage())) {
+            $toolbar[] = ['label' => '📲 Send to Parent', 'href' => $wa, 'kind' => 'wa', 'blank' => true];
+        }
+
+        if ($payment->fee_invoice_id) {
+            $toolbar[] = ['label' => 'View Invoice', 'href' => route('admin.fees.invoices.show', $payment->fee_invoice_id)];
+        }
+
+        return DocumentRenderer::receiptView($payment, $toolbar);
+    }
+
+    public function receiptPdf(FeePayment $payment)
+    {
+        return DocumentRenderer::receiptPdf($payment);
     }
 
     /** Log a reminder for every student who still owes for the month. */

@@ -106,6 +106,8 @@
         -webkit-transform: rotate(-9deg); transform: rotate(-9deg);
     }
 
+    .stamp.long { font-size: 16px; letter-spacing: 3px; padding: 5px 16px; }
+
     .note { font-size: 9.5px; line-height: 1.6; color: #475467; }
     .note b { color: #1d2939; }
 

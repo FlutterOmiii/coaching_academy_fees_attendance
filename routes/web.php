@@ -35,8 +35,12 @@ Route::get('admission/{student}', [StudentController::class, 'admissionFormPubli
 Route::middleware('signed')->group(function () {
     Route::get('receipt/{payment}', [\App\Http\Controllers\PublicDocumentController::class, 'receipt'])
         ->name('public.receipt');
+    Route::get('receipt/{payment}/pdf', [\App\Http\Controllers\PublicDocumentController::class, 'receiptPdf'])
+        ->name('public.receipt.pdf');
     Route::get('match-receipt/{matchFee}', [\App\Http\Controllers\PublicDocumentController::class, 'matchReceipt'])
         ->name('public.match-receipt');
+    Route::get('match-receipt/{matchFee}/pdf', [\App\Http\Controllers\PublicDocumentController::class, 'matchReceiptPdf'])
+        ->name('public.match-receipt.pdf');
     Route::get('invoice/{invoice}', [\App\Http\Controllers\PublicDocumentController::class, 'invoice'])
         ->name('public.invoice');
     Route::get('invoice/{invoice}/pdf', [\App\Http\Controllers\PublicDocumentController::class, 'invoicePdf'])
@@ -186,6 +190,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('fees/matches', [MatchFeeController::class, 'index'])->name('fees.matches.index');
             Route::get('fees/matches/records', [MatchFeeController::class, 'records'])->name('fees.matches.records');
             Route::get('fees/match-receipts/{matchFee}', [MatchFeeController::class, 'receipt'])->name('fees.matches.receipt');
+            Route::get('fees/match-receipts/{matchFee}/pdf', [MatchFeeController::class, 'receiptPdf'])->name('fees.matches.receipt.pdf');
             // whereNumber keeps literal paths (create) out of the binding.
             Route::get('fees/matches/{match}', [MatchFeeController::class, 'show'])
                 ->whereNumber('match')->name('fees.matches.show');
@@ -199,6 +204,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('fees/invoices/{invoice}/pdf', [FeeController::class, 'invoicePdf'])
                 ->name('fees.invoices.pdf');
             Route::get('fees/receipts/{payment}', [FeeController::class, 'receipt'])->name('fees.receipt');
+            Route::get('fees/receipts/{payment}/pdf', [FeeController::class, 'receiptPdf'])->name('fees.receipt.pdf');
         });
 
         Route::middleware('ability:fees.manage')->group(function () {

@@ -4,6 +4,8 @@ namespace App\Support\Documents;
 
 use App\Models\Coach;
 use App\Models\FeeInvoice;
+use App\Models\FeePayment;
+use App\Models\MatchFee;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Response;
@@ -26,6 +28,30 @@ class DocumentRenderer
         $data = InvoiceDocument::data($invoice, true);
 
         return self::pdf('documents.invoice', $data)->download($data['filename']);
+    }
+
+    public static function receiptView(FeePayment $payment, array $toolbar = []): View
+    {
+        return view('documents.receipt', ReceiptDocument::fee($payment, false) + ['toolbar' => $toolbar]);
+    }
+
+    public static function receiptPdf(FeePayment $payment): Response
+    {
+        $data = ReceiptDocument::fee($payment, true);
+
+        return self::pdf('documents.receipt', $data)->download($data['filename']);
+    }
+
+    public static function matchReceiptView(MatchFee $matchFee, array $toolbar = []): View
+    {
+        return view('documents.receipt', ReceiptDocument::match($matchFee, false) + ['toolbar' => $toolbar]);
+    }
+
+    public static function matchReceiptPdf(MatchFee $matchFee): Response
+    {
+        $data = ReceiptDocument::match($matchFee, true);
+
+        return self::pdf('documents.receipt', $data)->download($data['filename']);
     }
 
     public static function slipView(Coach $coach, Carbon $month, array $toolbar = []): View

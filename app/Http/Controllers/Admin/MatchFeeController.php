@@ -8,6 +8,7 @@ use App\Models\FeeMatch;
 use App\Models\MatchFee;
 use App\Models\Setting;
 use App\Models\Student;
+use App\Support\Documents\DocumentRenderer;
 use App\Support\WhatsApp;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -243,13 +244,27 @@ class MatchFeeController extends Controller
     {
         abort_unless($matchFee->status === 'paid', 404);
 
-        $matchFee->load('match', 'student', 'collectedBy');
+        $matchFee->loadMissing('match', 'student');
 
-        return view('admin.fees.matches.receipt', [
-            'record' => $matchFee,
-            'currency' => Setting::get('currency_symbol', '₹'),
-            'waLink' => WhatsApp::link($matchFee->student?->guardian_phone, $matchFee->receiptMessage()),
-        ]);
+        $toolbar = [
+            ['label' => '← Match Fees', 'href' => route('admin.fees.matches.index')],
+            ['label' => '⬇ Download PDF', 'href' => route('admin.fees.matches.receipt.pdf', $matchFee), 'kind' => 'primary'],
+        ];
+
+        if ($wa = WhatsApp::link($matchFee->student?->guardian_phone, $matchFee->receiptMessage())) {
+            $toolbar[] = ['label' => '📲 Send to Parent', 'href' => $wa, 'kind' => 'wa', 'blank' => true];
+        }
+
+        $toolbar[] = ['label' => 'View Match', 'href' => route('admin.fees.matches.show', $matchFee->fee_match_id)];
+
+        return DocumentRenderer::matchReceiptView($matchFee, $toolbar);
+    }
+
+    public function receiptPdf(MatchFee $matchFee)
+    {
+        abort_unless($matchFee->status === 'paid', 404);
+
+        return DocumentRenderer::matchReceiptPdf($matchFee);
     }
 
     // ------------------------------------------------------------- Internals
