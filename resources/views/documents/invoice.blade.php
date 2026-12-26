@@ -15,7 +15,7 @@
     @endunless
 
     <div class="sheet">
-        <div class="topbar"></div>
+        @include('documents._stripe')
         <div class="inner">
 
             @include('documents._letterhead')
@@ -179,10 +179,13 @@
                 'closingSub' => $fullyPaid ? 'This invoice has been settled in full.' : 'Please ignore this invoice if you have already paid.',
             ])
 
-            <div class="foot">
-                {{ $academy->name }}@if ($academy->phone) &nbsp;·&nbsp; {{ $academy->phone }}@endif @if ($academy->email) &nbsp;·&nbsp; {{ $academy->email }}@endif<br />
-                This is a computer-generated invoice. &nbsp;·&nbsp; Generated on {{ now()->format('d M Y') }}
-            </div>
+        </div>
+        <div class="pagefoot">
+                <div class="foot">
+                    {{ $academy->name }}@if ($academy->phone) &nbsp;·&nbsp; {{ $academy->phone }}@endif @if ($academy->email) &nbsp;·&nbsp; {{ $academy->email }}@endif<br />
+                    This is a computer-generated invoice. &nbsp;·&nbsp; Generated on {{ now()->format('d M Y') }}
+                </div>
+            @include('documents._stripe')
         </div>
     </div>
 </body>

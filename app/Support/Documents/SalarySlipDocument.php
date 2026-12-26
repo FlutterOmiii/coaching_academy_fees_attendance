@@ -57,7 +57,7 @@ class SalarySlipDocument
         return [
             'pdf' => $pdf,
             'academy' => $academy,
-            'logo' => $academy->logo($pdf),
+            'logo' => $academy->letterheadLogo(),
             'signature' => $academy->signature($pdf),
             'money' => $money,
 

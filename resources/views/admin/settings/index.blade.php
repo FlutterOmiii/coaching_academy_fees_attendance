@@ -115,6 +115,80 @@
 
 
         {{-- ------------------------------------- Documents & contact details --}}
+        {{-- Fees: what each batch charges, and when fees fall due. --}}
+        <div class="panel lg:col-span-2">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-lg">💰</span>
+                <h5 class="text-lg font-semibold dark:text-white-light">Fees</h5>
+            </div>
+            <p class="mb-5 text-xs text-white-dark">
+                The monthly fee each student pays, by batch. New bills (including <b>Send Bill</b>) use these amounts;
+                bills already issued keep the amount they were raised with.
+            </p>
+
+            @if ($fees['unassigned'] > 0)
+                <div class="flex items-start gap-3 p-3 mb-5 text-sm border rounded-lg border-warning/40 bg-warning/10">
+                    <span class="text-lg leading-none">⚠️</span>
+                    <div>
+                        <b>{{ $fees['unassigned'] }} active {{ \Illuminate\Support\Str::plural('student', $fees['unassigned']) }}
+                        {{ $fees['unassigned'] === 1 ? 'is' : 'are' }} not in any batch</b>, so there is no fee to bill
+                        and they show ₹0. Add them to a batch from <a href="{{ route('admin.batches.index') }}" class="font-semibold text-primary hover:underline">Batches</a>
+                        and they will be billed that batch's fee.
+                    </div>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('admin.settings.fees') }}" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                @csrf @method('PUT')
+
+                <div class="lg:col-span-2">
+                    <p class="mb-2 text-sm font-semibold dark:text-white-light">Monthly fee by batch</p>
+
+                    @forelse ($fees['batches'] as $batch)
+                        <div class="flex items-center gap-3 py-3 border-b border-[#e0e6ed] dark:border-[#253b5e] last:border-0">
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold truncate dark:text-white-light">{{ $batch->name }}</div>
+                                <div class="text-xs text-white-dark">
+                                    {{ $batch->active_students_count }} {{ \Illuminate\Support\Str::plural('student', $batch->active_students_count) }}
+                                    @if ($batch->status !== 'active') · {{ ucfirst($batch->status) }} @endif
+                                    @if ((float) $batch->monthly_fee <= 0) · <span class="font-semibold text-danger">no fee set</span> @endif
+                                </div>
+                            </div>
+                            <div class="flex items-center shrink-0" style="width: 170px;">
+                                <span class="px-3 py-2.5 text-sm font-semibold border border-r-0 rounded-l bg-[#f1f2f3] border-[#e0e6ed] dark:bg-[#1b2e4b] dark:border-[#17263c]">{{ $settings['currency_symbol'] }}</span>
+                                <input type="number" step="0.01" min="0" max="1000000" inputmode="decimal"
+                                    name="batch_fee[{{ $batch->id }}]" class="form-input !rounded-l-none"
+                                    value="{{ old('batch_fee.'.$batch->id, (float) $batch->monthly_fee) }}" aria-label="Monthly fee for {{ $batch->name }}" />
+                            </div>
+                        </div>
+                        @error('batch_fee.'.$batch->id)
+                            <p class="pb-2 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    @empty
+                        <p class="py-6 text-sm text-center text-white-dark">
+                            No batches yet. <a href="{{ route('admin.batches.create') }}" class="font-semibold text-primary hover:underline">Create a batch</a> first.
+                        </p>
+                    @endforelse
+                </div>
+
+                <div class="space-y-5">
+                    <p class="text-sm font-semibold dark:text-white-light">When fees fall due</p>
+                    <x-admin.field label="Due day of every month" name="fee_due_day" hint="1–28, so every month has it">
+                        <input type="number" min="1" max="28" name="fee_due_day" id="fee_due_day" class="form-input" required
+                            value="{{ old('fee_due_day', $fees['due_day']) }}" />
+                    </x-admin.field>
+                    <x-admin.field label="Grace days before overdue" name="fee_grace_days" hint="A bill turns Overdue this many days after its due date">
+                        <input type="number" min="0" max="30" name="fee_grace_days" id="fee_grace_days" class="form-input" required
+                            value="{{ old('fee_grace_days', $fees['grace_days']) }}" />
+                    </x-admin.field>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <button class="w-full btn btn-primary">Save Fees</button>
+                </div>
+            </form>
+        </div>
+
         <div class="panel lg:col-span-2">
             <div class="flex items-center gap-2 mb-1">
                 <span class="text-lg">🧾</span>
@@ -149,6 +223,18 @@
                         <input type="text" name="academy_website" id="academy_website" class="form-input" maxlength="100"
                             value="{{ old('academy_website', $docs['academy_website']) }}" placeholder="www.youracademy.in" />
                     </x-admin.field>
+
+                    <label class="flex items-start gap-3 p-3 text-sm border rounded-lg cursor-pointer border-[#e0e6ed] dark:border-[#253b5e]">
+                        <input type="checkbox" name="letterhead_show_name" value="1" class="mt-1 form-checkbox"
+                            @checked(old('letterhead_show_name', $docs['letterhead_show_name'])) />
+                        <span>
+                            <span class="font-semibold dark:text-white-light">Also print the academy name beside the logo</span>
+                            <span class="block text-xs text-white-dark">
+                                The letterhead logo is the one uploaded under Branding. Leave this off when that logo already
+                                contains the academy name (as the MCA logo does); turn it on for an icon-only logo.
+                            </span>
+                        </span>
+                    </label>
 
                     <x-admin.field label="How to Pay" name="payment_instructions"
                         hint="Shown on unpaid invoices — UPI ID, bank account, IFSC, anything parents need to pay you">

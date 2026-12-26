@@ -16,16 +16,23 @@
 
     /* ---- sheet ---------------------------------------------------------- */
     .sheet { width: 100%; background: #fff; }
-    .topbar { height: 9px; background: #0f1b4d; border-bottom: 3px solid #4361ee; }
-    .inner { padding: 24px 44px 18px; }
+    table.stripe { width: 100%; border-collapse: collapse; }
+    table.stripe td { height: 7px; padding: 0; font-size: 0; line-height: 0; }
+    table.stripe td.s1 { width: 62%; background: #0074bc; }
+    table.stripe td.s2 { width: 24%; background: #e36612; }
+    table.stripe td.s3 { background: #77c127; }
+    .inner { padding: 22px 44px 18px; }
 
     /* ---- letterhead ----------------------------------------------------- */
     table.lh { width: 100%; }
-    table.lh td { vertical-align: top; }
-    .logo { width: 58px; height: 58px; }
-    .org-name { font-size: 19px; font-weight: bold; color: #0f1b4d; line-height: 1.25; }
-    .org-meta { font-size: 9px; color: #667085; line-height: 1.6; margin-top: 3px; }
-    .doc-title { font-size: 27px; font-weight: bold; letter-spacing: 4px; color: #0f1b4d; text-align: right; line-height: 1.1; }
+    table.lh td { vertical-align: middle; }
+    td.lh-logo { width: 1%; padding-right: 18px; white-space: nowrap; }
+    td.lh-org { padding-left: 18px; border-left: 1px solid #d5dfe9; }
+    td.lh-doc { width: 34%; }
+    .logo { display: block; }
+    .org-name { font-size: 16px; font-weight: bold; color: #00497a; line-height: 1.25; margin-bottom: 3px; }
+    .org-meta { font-size: 9px; color: #667085; line-height: 1.65; }
+    .doc-title { font-size: 27px; font-weight: bold; letter-spacing: 4px; color: #00497a; text-align: right; line-height: 1.1; }
     .doc-no { font-size: 11.5px; color: #667085; text-align: right; margin-top: 5px; }
     .doc-pill { text-align: right; margin-top: 9px; }
     .pill {
@@ -35,10 +42,10 @@
     .pill.success { background: #ecfdf3; color: #067647; border-color: #abefc6; }
     .pill.warning { background: #fffaeb; color: #b54708; border-color: #fedf89; }
     .pill.danger { background: #fef3f2; color: #b42318; border-color: #fecdca; }
-    .pill.info { background: #eff4ff; color: #3538cd; border-color: #c7d7fe; }
+    .pill.info { background: #eaf4fb; color: #00497a; border-color: #b8dbf1; }
     .pill.muted { background: #f2f4f7; color: #475467; border-color: #e4e7ec; }
 
-    .rule { border-top: 1px solid #e4e7ec; margin: 14px 0 14px; }
+    .rule { border-top: 1px solid #d5dfe9; margin: 14px 0 14px; }
 
     /* ---- layout columns --------------------------------------------------- */
     table.cols { width: 100%; border-collapse: separate; border-spacing: 0; }
@@ -52,7 +59,7 @@
         font-size: 8px; font-weight: bold; letter-spacing: 1.6px; text-transform: uppercase;
         color: #667085; margin-bottom: 6px;
     }
-    .strong { font-size: 12.5px; font-weight: bold; color: #0f1b4d; line-height: 1.35; }
+    .strong { font-size: 12.5px; font-weight: bold; color: #00497a; line-height: 1.35; }
     .muted { color: #667085; }
     .small { font-size: 9.5px; }
     table.kv { width: 100%; }
@@ -61,10 +68,10 @@
     table.kv td.v { text-align: right; font-weight: bold; color: #1d2939; }
 
     /* ---- items & tables ---------------------------------------------------- */
-    .section { font-size: 8px; font-weight: bold; letter-spacing: 1.6px; text-transform: uppercase; color: #667085; margin: 15px 0 6px; }
+    .section { font-size: 8px; font-weight: bold; letter-spacing: 1.6px; text-transform: uppercase; color: #00497a; margin: 15px 0 6px; border-left: 3px solid #e36612; padding-left: 7px; }
     table.items { width: 100%; }
     table.items th {
-        background: #0f1b4d; color: #fff; padding: 9px 12px; text-align: left;
+        background: #00497a; color: #fff; padding: 9px 12px; text-align: left;
         font-size: 8.5px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase;
     }
     table.items th.r, table.items td.r { text-align: right; }
@@ -84,14 +91,14 @@
     table.totals td.v { text-align: right; font-weight: bold; white-space: nowrap; }
     table.totals tr.sep td { border-top: 1px solid #e4e7ec; padding-top: 8px; }
     table.totals tr.grand td {
-        background: #0f1b4d; color: #fff; font-size: 13px; font-weight: bold; padding: 10px 12px;
+        background: #00497a; color: #fff; font-size: 13px; font-weight: bold; padding: 10px 12px;
     }
-    table.totals tr.grand td.k { color: #c7d2fe; font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; }
+    table.totals tr.grand td.k { color: #bcdcf1; font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; }
     .good { color: #067647; }
     .bad { color: #b42318; }
 
-    .words { background: #f5f7ff; border-left: 3px solid #4361ee; padding: 10px 14px; }
-    .words .w { font-size: 11.5px; font-weight: bold; color: #0f1b4d; line-height: 1.4; }
+    .words { background: #eaf4fb; border-left: 3px solid #e36612; padding: 10px 14px; }
+    .words .w { font-size: 11.5px; font-weight: bold; color: #00497a; line-height: 1.4; }
 
     .stamp {
         display: inline-block; margin-top: 16px; padding: 4px 20px; border: 3px solid #067647; border-radius: 7px;
@@ -107,10 +114,16 @@
     table.sign td { vertical-align: bottom; }
     .sig-img { max-height: 46px; max-width: 170px; }
     .sig-line { border-top: 1px solid #98a2b3; padding-top: 5px; width: 190px; margin-left: auto; text-align: center; }
-    .sig-name { font-size: 10.5px; font-weight: bold; color: #0f1b4d; }
-    .thanks { font-size: 11px; font-weight: bold; color: #0f1b4d; }
+    .sig-name { font-size: 10.5px; font-weight: bold; color: #00497a; }
+    .thanks { font-size: 11px; font-weight: bold; color: #00497a; }
 
-    .foot { page-break-inside: avoid; border-top: 1px solid #e4e7ec; margin-top: 14px; padding-top: 9px; text-align: center; font-size: 8.5px; color: #98a2b3; line-height: 1.6; }
+    /* Footer + brand stripe: pinned to the bottom of every PDF page; flows normally on screen. */
+    .foot { margin: 14px 44px 0; border-top: 1px solid #e4e7ec; padding: 9px 0 13px; text-align: center; font-size: 8.5px; color: #98a2b3; line-height: 1.6; }
+    @if ($pdf)
+    .pagefoot { position: fixed; left: 0; right: 0; bottom: 0; }
+    .foot { margin-top: 0; }
+    .inner { padding-bottom: 84px; }
+    @endif
 
     @if (! $pdf)
     /* ---- on-screen only: page frame, toolbar, phones --------------------------- */
@@ -122,7 +135,7 @@
         display: inline-block; padding: 9px 16px; font: 600 13px/1.2 'Segoe UI', Arial, sans-serif; border-radius: 8px; cursor: pointer;
         text-decoration: none; border: 1px solid #c7cdd9; background: #fff; color: #1d2939;
     }
-    .toolbar a.primary, .toolbar button.primary { background: #0f1b4d; border-color: #0f1b4d; color: #fff; }
+    .toolbar a.primary, .toolbar button.primary { background: #00497a; border-color: #00497a; color: #fff; }
     .toolbar a.wa { background: #12a150; border-color: #12a150; color: #fff; }
     .sheet { max-width: 794px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 12px 40px rgba(15, 27, 77, .14); }
 
@@ -131,7 +144,10 @@
         .toolbar { padding: 12px; }
         .sheet { border-radius: 0; }
         .inner { padding: 20px 16px 20px; }
+        .foot { margin: 14px 16px 0; }
         table.lh > tbody > tr > td, table.cols > tbody > tr > td { display: block; width: 100% !important; }
+        td.lh-logo { padding: 0 0 12px; }
+        td.lh-org { padding-left: 0; border-left: 0; }
         td.spacer { display: none !important; }
         .doc-title, .doc-no, .doc-pill { text-align: left; }
         .doc-title { font-size: 22px; margin-top: 14px; }

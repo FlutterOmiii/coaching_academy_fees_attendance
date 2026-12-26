@@ -120,7 +120,7 @@
                         @php
                             $student = $row['student'];
                             $invoice = $row['invoice'];
-                            $status = $row['status'];
+                            $status = $row['unpriced'] ? 'unpriced' : $row['status'];
                         @endphp
                         <tr>
                             <td data-label="">
@@ -160,6 +160,7 @@
                                         'pending' => ['🟠 Pending', 'bg-warning/15 text-warning'],
                                         'overdue' => ['🔴 Overdue', 'bg-danger/15 text-danger'],
                                         'cancelled' => ['Cancelled', 'bg-dark/10 text-white-dark'],
+                                        'unpriced' => ['⚠ No fee set', 'bg-dark/10 text-white-dark'],
                                     ][$status] ?? ['—', ''];
                                 @endphp
                                 <span class="badge {{ $badge[1] }} text-sm font-bold">{{ $badge[0] }}</span>
@@ -176,7 +177,9 @@
                                 {{-- Two steady lines: collect (or cleared) on top, then Send Bill + History. --}}
                                 <div class="flex flex-col gap-2">
                                     @ability('fees.manage')
-                                        @if ($status !== 'paid' && $status !== 'cancelled')
+                                        @if ($status === 'unpriced')
+                                            <span class="text-xs font-semibold text-center text-warning">Set this batch's fee in Settings</span>
+                                        @elseif ($status !== 'paid' && $status !== 'cancelled')
                                             <button type="button"
                                                 @click="collect({{ Js::from([
                                                     'id' => $student->id,
@@ -193,12 +196,12 @@
                                         @ability('fees.manage')
                                             {{-- Send the bill to the parent on WhatsApp. Already-billed students
                                                  open straight away; unbilled ones are billed on the spot first. --}}
-                                            @if (! $row['has_mobile'])
+                                            @if ($row['bill_state'] === 'no_mobile')
                                                 <span class="flex items-center justify-center flex-1 text-xs text-white-dark" title="No mobile number on file">No mobile</span>
-                                            @elseif ($row['bill_link'])
+                                            @elseif ($row['bill_state'] === 'link')
                                                 <a href="{{ $row['bill_link'] }}" target="_blank" rel="noopener"
                                                     style="white-space:nowrap" class="flex-1 btn btn-outline-success">💬 Send Bill</a>
-                                            @elseif ($row['fee'] > 0)
+                                            @elseif ($row['bill_state'] === 'form')
                                                 <form method="POST" target="_blank" class="flex flex-1"
                                                     action="{{ route('admin.fees.send-bill', $student) }}">
                                                     @csrf

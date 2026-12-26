@@ -315,6 +315,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('ability:settings.manage')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+            Route::put('settings/fees', [SettingController::class, 'updateFees'])
+                ->name('settings.fees');
             Route::put('settings/documents', [SettingController::class, 'updateDocuments'])
                 ->name('settings.documents');
             Route::put('settings/profile', [SettingController::class, 'updateProfile'])

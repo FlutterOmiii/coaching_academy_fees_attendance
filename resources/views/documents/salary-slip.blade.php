@@ -15,7 +15,7 @@
     @endunless
 
     <div class="sheet">
-        <div class="topbar"></div>
+        @include('documents._stripe')
         <div class="inner">
 
             @include('documents._letterhead')
@@ -127,10 +127,13 @@
                 'closingSub' => 'Your work shapes the next generation of cricketers.',
             ])
 
-            <div class="foot">
-                {{ $academy->name }}@if ($academy->phone) &nbsp;·&nbsp; {{ $academy->phone }}@endif @if ($academy->email) &nbsp;·&nbsp; {{ $academy->email }}@endif<br />
-                This is a computer-generated salary slip and is confidential. &nbsp;·&nbsp; Generated on {{ now()->format('d M Y') }}
-            </div>
+        </div>
+        <div class="pagefoot">
+                <div class="foot">
+                    {{ $academy->name }}@if ($academy->phone) &nbsp;·&nbsp; {{ $academy->phone }}@endif @if ($academy->email) &nbsp;·&nbsp; {{ $academy->email }}@endif<br />
+                    This is a computer-generated salary slip and is confidential. &nbsp;·&nbsp; Generated on {{ now()->format('d M Y') }}
+                </div>
+            @include('documents._stripe')
         </div>
     </div>
 </body>

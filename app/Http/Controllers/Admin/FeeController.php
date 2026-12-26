@@ -45,10 +45,23 @@ class FeeController extends Controller
             $row['has_mobile'] = WhatsApp::number($s->guardian_phone) !== null;
             $row['bill_link'] = null;
 
-            if ($row['invoice']) {
-                $row['invoice']->setRelation('student', $s);
-                $row['bill_link'] = WhatsApp::link($s->guardian_phone, $row['invoice']->shareMessage());
+            // An invoice raised at Rs 0 (before any fee was set) is not a bill and must
+            // not read as "Paid"; it is re-priced when the fee is set and Send Bill is used.
+            $invoice = $row['invoice'];
+            $row['unpriced'] = $invoice && (float) $invoice->amount <= 0 && $invoice->payments->isEmpty();
+            $batchFee = (float) ($row['batch']->monthly_fee ?? 0);
+
+            if ($invoice && ! $row['unpriced']) {
+                $invoice->setRelation('student', $s);
+                $row['bill_link'] = WhatsApp::link($s->guardian_phone, $invoice->shareMessage());
             }
+
+            $row['bill_state'] = match (true) {
+                ! $row['has_mobile'] => 'no_mobile',
+                $row['bill_link'] !== null => 'link',
+                $batchFee > 0 => 'form',
+                default => 'no_fee',
+            };
 
             return $row;
         });
@@ -531,7 +544,10 @@ class FeeController extends Controller
             ->whereDate('billing_period', $period->toDateString())
             ->first();
 
-        if ($existing) {
+        // An issued invoice stays exactly as issued — except, when a real bill is
+        // asked for, one raised at Rs 0 before any fee existed and never paid.
+        // Billing is blocked by it, so it is re-priced from the batch fee instead.
+        if ($existing && ! ($requireFee && $this->isUnpriced($existing))) {
             return $existing;
         }
 
@@ -547,6 +563,18 @@ class FeeController extends Controller
 
         if ($requireFee && $amount <= 0) {
             return null;
+        }
+
+        if ($existing) {
+            $existing->update([
+                'batch_id' => $batch?->id,
+                'fee_structure_id' => $structure?->id,
+                'amount' => $amount,
+                'total_amount' => max(0, $amount - (float) $existing->discount + (float) $existing->late_fee),
+            ]);
+            $existing->syncStatus();
+
+            return $existing->refresh();
         }
 
         $invoice = FeeInvoice::create([
@@ -569,6 +597,12 @@ class FeeController extends Controller
         $invoice->syncStatus();
 
         return $invoice->refresh();
+    }
+
+    /** Raised at Rs 0 (no fee was configured) and never paid — not a real bill, and not "paid". */
+    private function isUnpriced(FeeInvoice $invoice): bool
+    {
+        return (float) $invoice->amount <= 0 && ! $invoice->payments()->exists();
     }
 
     public function receipt(FeePayment $payment)

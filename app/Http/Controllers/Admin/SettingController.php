@@ -4,9 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Helpers\StorageHelper;
 use App\Http\Controllers\Controller;
+use App\Models\Batch;
+use App\Models\FeeInvoice;
+use App\Models\FeeStructure;
 use App\Models\Setting;
+use App\Models\Student;
 use App\Support\AcademyProfile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -26,6 +31,17 @@ class SettingController extends Controller
                 'currency_symbol' => Setting::get('currency_symbol', '₹'),
                 'whatsapp_country_code' => Setting::get('whatsapp_country_code', '91'),
             ],
+            // The Fees panel: what each batch charges and when fees fall due.
+            'fees' => [
+                'batches' => Batch::where('status', '!=', 'completed')
+                    ->withCount('activeStudents')
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'status', 'monthly_fee']),
+                'due_day' => FeeInvoice::dueDay(),
+                'grace_days' => FeeInvoice::graceDays(),
+                // These can never be billed: with no batch there is no fee to read.
+                'unassigned' => Student::active()->approved()->whereDoesntHave('activeBatches')->count(),
+            ],
             // Printed on invoices and salary slips.
             'docs' => [
                 'academy_address' => Setting::get('academy_address', ''),
@@ -37,6 +53,7 @@ class SettingController extends Controller
                 'signatory_name' => Setting::get('signatory_name', ''),
                 'signatory_title' => Setting::get('signatory_title') ?: 'Authorised Signatory',
                 'signature_image' => Setting::get('signature_image'),
+                'letterhead_show_name' => filter_var(Setting::get('letterhead_show_name', false), FILTER_VALIDATE_BOOLEAN),
             ],
         ]);
     }
@@ -86,7 +103,10 @@ class SettingController extends Controller
             'signatory_title' => 'nullable|string|max:60',
             'signature' => 'nullable|image|max:2048',
             'remove_signature' => 'nullable|boolean',
+            'letterhead_show_name' => 'nullable|boolean',
         ]);
+
+        Setting::put('letterhead_show_name', $request->boolean('letterhead_show_name') ? '1' : '0');
 
         foreach (['academy_address', 'academy_phone', 'academy_email', 'academy_website',
             'payment_instructions', 'invoice_terms', 'signatory_name', 'signatory_title'] as $key) {
@@ -104,6 +124,74 @@ class SettingController extends Controller
         }
 
         return back()->with('success', 'Document details saved — new invoices and salary slips will carry them.');
+    }
+
+    /**
+     * The Fees panel: a monthly fee for each batch, plus the due day and grace
+     * period. A batch fee is kept in two places that billing reads — the batch
+     * itself (single bills, the fee screens) and its monthly tuition structure
+     * (bulk "Generate invoices"; it wins when present) — so both are updated
+     * together and can never disagree. Bills already issued keep their amount.
+     */
+    public function updateFees(Request $request)
+    {
+        $data = $request->validate([
+            'fee_due_day' => 'required|integer|min:1|max:28',
+            'fee_grace_days' => 'required|integer|min:0|max:30',
+            'batch_fee' => 'nullable|array',
+            'batch_fee.*' => 'nullable|numeric|min:0|max:1000000',
+        ], [
+            'fee_due_day.max' => 'Use a day between 1 and 28 so every month has it.',
+            'batch_fee.*.numeric' => 'Each batch fee must be a number.',
+            'batch_fee.*.min' => 'A batch fee cannot be negative.',
+        ]);
+
+        Setting::put('fee_due_day', $data['fee_due_day'], 'finance');
+        Setting::put('fee_grace_days', $data['fee_grace_days'], 'finance');
+
+        $changed = 0;
+
+        DB::transaction(function () use ($data, &$changed) {
+            foreach ($data['batch_fee'] ?? [] as $batchId => $fee) {
+                if ($fee === null || $fee === '' || ! ($batch = Batch::find($batchId))) {
+                    continue;
+                }
+
+                $fee = round((float) $fee, 2);
+
+                $structure = $batch->feeStructures()
+                    ->where('type', 'tuition')->where('frequency', 'monthly')->where('status', 'active')
+                    ->first();
+
+                $unchanged = (float) $batch->monthly_fee === $fee
+                    && ($structure ? (float) $structure->amount === $fee : $fee <= 0);
+
+                if ($unchanged) {
+                    continue;
+                }
+
+                $batch->update(['monthly_fee' => $fee]);
+
+                if ($structure) {
+                    $structure->update(['amount' => $fee]);
+                } elseif ($fee > 0) {
+                    FeeStructure::create([
+                        'name' => 'Monthly Tuition',
+                        'batch_id' => $batch->id,
+                        'type' => 'tuition',
+                        'frequency' => 'monthly',
+                        'amount' => $fee,
+                        'status' => 'active',
+                    ]);
+                }
+
+                $changed++;
+            }
+        });
+
+        return back()->with('success', $changed > 0
+            ? "Fees saved — {$changed} batch fee(s) updated. New bills use these amounts; bills already issued keep theirs."
+            : 'Fee settings saved.');
     }
 
     /** The signed-in admin's own display name (the "Welcome back" name), email and phone. */
