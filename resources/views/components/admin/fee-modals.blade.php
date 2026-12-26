@@ -116,7 +116,10 @@
 
             <p x-show="loading" class="py-8 text-sm text-center text-white-dark">Loading…</p>
 
-            <template x-if="!loading">
+            {{-- x-show, not x-if: tearing this block down while hist/loading change in
+                 the same tick makes Alpine skip the modal's own show effect, so the
+                 popup never opened. --}}
+            <div x-show="!loading">
                 <div>
                     <div x-show="hist.payments && hist.payments.length"
                         class="p-3 mb-3 text-center rounded bg-success/10">
@@ -146,7 +149,7 @@
                         </p>
                     </div>
                 </div>
-            </template>
+            </div>
 
             <button type="button" @click="showHistory = false" class="w-full mt-5 btn btn-outline-primary btn-lg">Close</button>
         </div>

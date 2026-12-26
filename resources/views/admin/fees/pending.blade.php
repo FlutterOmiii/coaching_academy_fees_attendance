@@ -166,12 +166,9 @@
                                     : (int) abs(today()->diffInDays($row['due_date']));
 
                                 // Real WhatsApp: a wa.me link opens WhatsApp with the humble
-                                // reminder pre-filled to the parent's number.
-                                $waLink = null;
-                                if ($invoice) {
-                                    $invoice->setRelation('student', $student);
-                                    $waLink = \App\Support\WhatsApp::link($student->guardian_phone, $invoice->reminderMessage());
-                                }
+                                // reminder pre-filled to the parent's number (built in the
+                                // controller, for billed and not-yet-billed students alike).
+                                $waLink = $row['wa_link'] ?? null;
                             @endphp
                             <tr :class="{{ $invoice ? 'selected.includes(' . (int) $invoice->id . ')' : 'false' }}
                                     ? 'bg-primary/5' : ''">
@@ -232,9 +229,9 @@
                                             @if ($waLink)
                                                 {{-- Opens WhatsApp with the message ready; logs the reminder on tap. --}}
                                                 <a href="{{ $waLink }}" target="_blank" rel="noopener"
-                                                    onclick="feeWaLog({{ $invoice->id }})"
+                                                    @if ($invoice) onclick="feeWaLog({{ $invoice->id }})" @endif
                                                     class="btn btn-success">💬 WhatsApp</a>
-                                            @elseif ($invoice)
+                                            @else
                                                 <span class="text-xs text-white-dark" title="No mobile number on file">No mobile</span>
                                             @endif
                                         @endability

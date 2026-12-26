@@ -173,7 +173,8 @@
                                 @endif
                             </td>
                             <td class="cell-actions" data-label="">
-                                <div class="flex items-center gap-2 md:justify-center">
+                                {{-- Two steady lines: collect (or cleared) on top, then Send Bill + History. --}}
+                                <div class="flex flex-col gap-2">
                                     @ability('fees.manage')
                                         @if ($status !== 'paid' && $status !== 'cancelled')
                                             <button type="button"
@@ -182,14 +183,37 @@
                                                     'name' => $student->full_name,
                                                     'amount' => (float) ($invoice->balance_amount ?? $row['fee']),
                                                 ]) }})"
-                                                class="flex-1 btn btn-success md:flex-none">💰 Collect Fee</button>
+                                                style="white-space:nowrap" class="w-full btn btn-success">💰 Collect Fee</button>
                                         @else
-                                            <span class="text-xs font-semibold text-success">✓ Cleared</span>
+                                            <span class="text-xs font-semibold text-center text-success">✓ Cleared</span>
                                         @endif
                                     @endability
 
-                                    <button type="button" @click="history({{ $student->id }})"
-                                        class="btn btn-outline-primary">📜 History</button>
+                                    <div class="flex items-stretch gap-2">
+                                        @ability('fees.manage')
+                                            {{-- Send the bill to the parent on WhatsApp. Already-billed students
+                                                 open straight away; unbilled ones are billed on the spot first. --}}
+                                            @if (! $row['has_mobile'])
+                                                <span class="flex items-center justify-center flex-1 text-xs text-white-dark" title="No mobile number on file">No mobile</span>
+                                            @elseif ($row['bill_link'])
+                                                <a href="{{ $row['bill_link'] }}" target="_blank" rel="noopener"
+                                                    style="white-space:nowrap" class="flex-1 btn btn-outline-success">💬 Send Bill</a>
+                                            @elseif ($row['fee'] > 0)
+                                                <form method="POST" target="_blank" class="flex flex-1"
+                                                    action="{{ route('admin.fees.send-bill', $student) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="month" value="{{ $month->format('Y-m') }}">
+                                                    <button type="submit" style="white-space:nowrap"
+                                                        class="flex-1 btn btn-outline-success">💬 Send Bill</button>
+                                                </form>
+                                            @else
+                                                <span class="flex items-center justify-center flex-1 text-xs text-white-dark" title="Assign a batch with a monthly fee first">No fee set</span>
+                                            @endif
+                                        @endability
+
+                                        <button type="button" @click="history({{ $student->id }})" style="white-space:nowrap"
+                                            class="flex-1 btn btn-outline-primary">📜 History</button>
+                                    </div>
                                 </div>
                             </td>
                         </tr>

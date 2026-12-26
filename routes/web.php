@@ -229,6 +229,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // One-click collection straight from the student row.
             Route::post('fees/collect/{student}', [FeeController::class, 'collectForStudent'])
                 ->name('fees.collect-student');
+            Route::post('fees/send-bill/{student}', [FeeController::class, 'sendBill'])
+                ->name('fees.send-bill');
             Route::post('fees/remind-all', [FeeController::class, 'remindAll'])->name('fees.remind-all');
             Route::post('fees/remind-selected', [FeeController::class, 'remindSelected'])
                 ->name('fees.remind-selected');

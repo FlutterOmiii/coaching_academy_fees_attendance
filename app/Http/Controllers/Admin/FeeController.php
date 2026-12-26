@@ -37,8 +37,21 @@ class FeeController extends Controller
 
         $students = $book->students($month, $filters)->paginate(20)->withQueryString();
 
-        // Flatten each student into the single row the screen renders.
-        $rows = $students->getCollection()->map(fn ($s) => ['student' => $s] + $book->row($s, $month));
+        // Flatten each student into the single row the screen renders, plus what the
+        // "Send Bill" button needs: a ready wa.me link when an invoice already exists.
+        $rows = $students->getCollection()->map(function ($s) use ($book, $month) {
+            $row = ['student' => $s] + $book->row($s, $month);
+
+            $row['has_mobile'] = WhatsApp::number($s->guardian_phone) !== null;
+            $row['bill_link'] = null;
+
+            if ($row['invoice']) {
+                $row['invoice']->setRelation('student', $s);
+                $row['bill_link'] = WhatsApp::link($s->guardian_phone, $row['invoice']->shareMessage());
+            }
+
+            return $row;
+        });
 
         return view('admin.fees.index', [
             'students' => $students,
@@ -58,7 +71,23 @@ class FeeController extends Controller
         $rows = $book->pending($month, [
             'search' => $request->string('search')->toString(),
             'batch_id' => $request->input('batch_id'),
-        ]);
+        ])->map(function (array $row) use ($month) {
+            // Every pending student gets a WhatsApp reminder — billed ones carry
+            // their invoice, unbilled ones get the monthly due-date message.
+            $student = $row['student'];
+            $invoice = $row['invoice'];
+
+            if ($invoice) {
+                $invoice->setRelation('student', $student);
+                $message = $invoice->reminderMessage();
+            } else {
+                $message = $this->monthlyReminderText($student, $row['fee'], $month, $row['due_date']);
+            }
+
+            $row['wa_link'] = WhatsApp::link($student->guardian_phone, $message);
+
+            return $row;
+        });
 
         return view('admin.fees.pending', [
             'rows' => $rows,
@@ -117,18 +146,54 @@ class FeeController extends Controller
                 .\Illuminate\Support\Facades\URL::signedRoute('public.invoice', ['invoice' => $invoice->id])."\n\n"
             : '';
 
+        // Once the due date has passed, "pay before <date>" would read oddly.
+        $timing = $due->lt(today())
+            ? "was due on *{$due->format('d M Y')}* and is still remaining. "
+                .'We kindly request you to please pay it at your earliest convenience.'
+            : "is due on *{$due->format('d M Y')}*. "
+                ."We kindly request you to please pay before *{$due->format('d M')}* "
+                .'at your earliest convenience.';
+
         return "Dear {$guardian},\n\n"
             ."Warm greetings from *{$academy}*. "
             ."This is a gentle reminder that the monthly fee{$amount} for "
             ."*{$student->full_name}* for the month of *{$month->format('F Y')}* "
-            ."is due on *{$due->format('d M Y')}*. "
-            ."We kindly request you to please pay before *{$due->format('d M')}* "
-            ."at your earliest convenience.\n\n"
+            ."{$timing}\n\n"
             .$invoiceBlock
             ."If you have already made the payment, please share the screenshot. "
             ."Thank you for your continued support.\n\n"
             ."*Warm regards,*\n"
             ."*{$academy}*";
+    }
+
+    /**
+     * "Send Bill": open WhatsApp to the guardian with the invoice link ready.
+     * A student not yet billed for the month is billed on the spot, so the staff
+     * member never has to visit another screen first. Posted from a form that
+     * opens in a new tab, hence the redirect straight to wa.me.
+     */
+    public function sendBill(Request $request, Student $student)
+    {
+        $request->validate(['month' => 'nullable|date_format:Y-m']);
+
+        $period = $this->month($request);
+
+        if (! WhatsApp::number($student->guardian_phone)) {
+            return back()->with('error', "{$student->full_name} has no valid guardian mobile number on file.");
+        }
+
+        $invoice = $this->invoiceFor($student, $period, requireFee: true);
+
+        if (! $invoice) {
+            return back()->with(
+                'error',
+                "No monthly fee is set for {$student->full_name} (assign a batch with a fee first), so there is nothing to bill."
+            );
+        }
+
+        $invoice->setRelation('student', $student);
+
+        return redirect()->away(WhatsApp::link($student->guardian_phone, $invoice->shareMessage()));
     }
 
     /** A student's full payment history, for the History popup. */
@@ -457,9 +522,10 @@ class FeeController extends Controller
     /**
      * The student's invoice for a period, raised on the spot if billing has
      * not run yet. Mirrors generateMonthly(): batch tuition structure, the
-     * configured due day, no late fee.
+     * configured due day, no late fee. With $requireFee, a student whose batch
+     * carries no fee is not billed and null comes back (a Rs 0 invoice is noise).
      */
-    private function invoiceFor(Student $student, Carbon $period): FeeInvoice
+    private function invoiceFor(Student $student, Carbon $period, bool $requireFee = false): ?FeeInvoice
     {
         $existing = $student->feeInvoices()
             ->whereDate('billing_period', $period->toDateString())
@@ -478,6 +544,10 @@ class FeeController extends Controller
             : null;
 
         $amount = (float) ($structure->amount ?? $batch->monthly_fee ?? 0);
+
+        if ($requireFee && $amount <= 0) {
+            return null;
+        }
 
         $invoice = FeeInvoice::create([
             'invoice_no' => FeeInvoice::nextInvoiceNo(),
