@@ -46,7 +46,7 @@
 </style>
 
 <div id="pwa-install" role="dialog" aria-label="Install app">
-    <img src="/pwa/icon-192.png" alt="" width="40" height="40">
+    <img src="{{ \App\Support\PwaIcon::url('icon-192.png') }}" alt="" width="40" height="40">
     <div class="pwa-text">
         <strong>Install the app</strong>
         <span id="pwa-install-msg">Add it to your home screen for quick, full-screen access.</span>

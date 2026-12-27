@@ -23,6 +23,9 @@ Route::get('/', fn () => redirect()->route('admin.login'));
 // file public/sw.js so it can control the whole /admin scope.
 Route::get('manifest.webmanifest', [\App\Http\Controllers\PwaController::class, 'manifest'])
     ->name('pwa.manifest');
+// The launcher icon, drawn from the academy logo in Settings.
+Route::get('pwa-icon/{name}', [\App\Http\Controllers\PwaController::class, 'icon'])
+    ->where('name', '[a-z0-9-]+\.png')->name('pwa.icon');
 
 // Guardian-facing admission form, opened from the WhatsApp welcome message.
 // The signed URL is unguessable and needs no login; it shows only this one

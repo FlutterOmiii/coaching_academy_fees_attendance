@@ -111,6 +111,25 @@ class AcademyProfile
     }
 
     /**
+     * The same trimmed logo as raw PNG bytes (for generating the app icon), or
+     * null when no logo is uploaded or it cannot be decoded.
+     *
+     * @return array{bytes: string, w: int, h: int}|null
+     */
+    public function logoImage(): ?array
+    {
+        $built = $this->logoPath ? $this->builtLogo($this->logoPath) : null;
+
+        if (! $built) {
+            return null;
+        }
+
+        $bytes = base64_decode(substr($built['src'], strlen('data:image/png;base64,')), true);
+
+        return $bytes ? ['bytes' => $bytes, 'w' => $built['w'], 'h' => $built['h']] : null;
+    }
+
+    /**
      * The trimmed, shrunk logo — built once per uploaded file and cached, because
      * a print-quality upload (thousands of pixels wide) takes seconds and
      * hundreds of MB to decode. A new upload gets a new path, so it self-refreshes.
