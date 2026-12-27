@@ -7,7 +7,6 @@
     <title>{{ ($title ?? 'Admin') . ' · ' . \App\Support\Brand::software() }}</title>
 
     <meta name='viewport' content='width=device-width, initial-scale=1' />
-    <link rel="icon" type="image/svg" href="/favicon.svg" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <x-pwa.head />
 

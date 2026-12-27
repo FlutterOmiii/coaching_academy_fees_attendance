@@ -187,4 +187,31 @@ class PwaIconTest extends TestCase
         $this->assertMatchesRegularExpression('#rel="apple-touch-icon" href="/pwa-icon/apple-touch-icon\.png\?v=[0-9a-f]{8}"#', $html);
         $this->assertMatchesRegularExpression('#<img src="/pwa-icon/icon-192\.png\?v=[0-9a-f]{8}"#', $html);
     }
+
+    public function test_the_favicon_is_the_logo_so_favicon_based_shortcuts_get_it_too(): void
+    {
+        $this->useLogo();
+
+        foreach ([route('admin.login')] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+
+            $this->assertMatchesRegularExpression('#<link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon/icon-192\.png\?v=[0-9a-f]{8}">#', $html);
+            $this->assertStringNotContainsString('href="/favicon.svg"', $html);
+            $this->assertSame(1, substr_count($html, 'rel="icon"'), 'exactly one favicon link');
+            $this->assertStringContainsString('<meta name="application-name" content="MCA Management">', $html);
+        }
+    }
+
+    public function test_without_a_logo_the_stock_favicon_is_kept(): void
+    {
+        $html = $this->get(route('admin.login'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<link rel="icon" type="image/svg+xml" href="/favicon.svg">', $html);
+        $this->assertSame(1, substr_count($html, 'rel="icon"'));
+    }
+
+    public function test_the_manifest_is_cached_only_briefly_so_a_rename_reaches_devices_quickly(): void
+    {
+        $this->assertStringContainsString('max-age=300', $this->get('/manifest.webmanifest')->headers->get('Cache-Control'));
+    }
 }

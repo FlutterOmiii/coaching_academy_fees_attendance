@@ -37,7 +37,7 @@ class PwaController extends Controller
             ],
         ], 200, ['Content-Type' => 'application/manifest+json'])
             ->setPublic()
-            ->setMaxAge(3600);
+            ->setMaxAge(300);
     }
 
     /**
