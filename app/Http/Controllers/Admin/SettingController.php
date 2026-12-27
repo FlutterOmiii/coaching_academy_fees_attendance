@@ -10,6 +10,7 @@ use App\Models\FeeStructure;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Support\AcademyProfile;
+use App\Support\Brand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ class SettingController extends Controller
     {
         return view('admin.settings.index', [
             'settings' => [
+                'software_name' => Brand::software(),
                 'academy_name' => Setting::get('academy_name', 'Cricket Academy'),
                 'academy_logo' => Setting::get('academy_logo'),
                 'currency_symbol' => Setting::get('currency_symbol', '₹'),
@@ -58,10 +60,11 @@ class SettingController extends Controller
         ]);
     }
 
-    /** Academy branding: name, logo, currency, WhatsApp country code. */
+    /** Branding: software name, academy name, logo, currency, WhatsApp country code. */
     public function update(Request $request)
     {
         $data = $request->validate([
+            'software_name' => 'required|string|max:60',
             'academy_name' => 'required|string|max:100',
             'currency_symbol' => 'required|string|max:5',
             'whatsapp_country_code' => 'required|digits_between:1,4',
@@ -69,6 +72,7 @@ class SettingController extends Controller
             'remove_logo' => 'nullable|boolean',
         ]);
 
+        Setting::put('software_name', trim($data['software_name']));
         Setting::put('academy_name', $data['academy_name']);
         Setting::put('currency_symbol', $data['currency_symbol']);
         Setting::put('whatsapp_country_code', $data['whatsapp_country_code']);

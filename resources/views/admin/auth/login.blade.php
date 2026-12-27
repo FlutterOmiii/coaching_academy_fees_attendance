@@ -1,6 +1,6 @@
 <x-layout.auth>
     @php
-        $academy = \App\Models\Setting::get('academy_name', 'Cricket Academy');
+        $academy = \App\Support\Brand::software();
         $academyLogo = \App\Models\Setting::get('academy_logo');
         $academyLogoUrl = $academyLogo ? \App\Helpers\StorageHelper::url($academyLogo) : null;
     @endphp

@@ -16,7 +16,7 @@
                             </svg>
                         </span>
                     @endif
-                    <span class="text-base font-bold leading-tight truncate max-w-[44vw] dark:text-white-light">{{ \App\Models\Setting::get('academy_name', 'Cricket Academy') }}</span>
+                    <span class="text-base font-bold leading-tight truncate max-w-[44vw] dark:text-white-light">{{ \App\Support\Brand::software() }}</span>
                 </a>
 
                 <a href="javascript:;"

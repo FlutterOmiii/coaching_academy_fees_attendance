@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Setting;
+use App\Support\Brand;
 use App\Support\PwaIcon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class PwaController extends Controller
 {
     /**
      * Web app manifest. Built per request so the installed app carries the
-     * academy name from Settings instead of a hard-coded string.
+     * software name from Settings (default "MCA Management") — not the academy
+     * name, which belongs on bills and messages.
      */
     public function manifest(): JsonResponse
     {
-        $name = Setting::get('academy_name') ?: config('app.name');
+        $name = Brand::software();
 
         return response()->json([
             'id' => '/admin/',
             'name' => $name,
-            'short_name' => Str::words($name, 2, ''),
+            'short_name' => $name,
             'description' => "{$name} — students, attendance, fees and expenses.",
             'start_url' => '/admin/dashboard',
             'scope' => '/admin/',

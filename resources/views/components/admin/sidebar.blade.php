@@ -81,7 +81,7 @@
         <div class="bg-white dark:bg-[#0e1726] h-full">
             <div class="flex items-center justify-between px-4 py-3 overflow-hidden">
                 @php $academyLogo = \App\Models\Setting::get('academy_logo'); @endphp
-                <a href="{{ route('admin.dashboard') }}" title="{{ \App\Models\Setting::get('academy_name', 'Cricket Academy') }}"
+                <a href="{{ route('admin.dashboard') }}" title="{{ \App\Support\Brand::software() }}"
                     class="flex items-center min-w-0 gap-2 main-logo shrink">
                     @if ($academyLogo)
                         <img src="{{ \App\Helpers\StorageHelper::url($academyLogo) }}" alt="Logo"
@@ -96,7 +96,7 @@
                         </span>
                     @endif
                     <span
-                        class="text-[15px] font-bold align-middle truncate lg:inline dark:text-white-light leading-tight">{{ \App\Models\Setting::get('academy_name', 'Cricket Academy') }}</span>
+                        class="text-[15px] font-bold align-middle truncate lg:inline dark:text-white-light leading-tight">{{ \App\Support\Brand::software() }}</span>
                 </a>
                 <a href="javascript:;"
                     class="hidden items-center w-8 h-8 transition duration-300 rounded-full collapse-icon hover:bg-gray-500/10 dark:hover:bg-dark-light/10 dark:text-white-light rtl:rotate-180"

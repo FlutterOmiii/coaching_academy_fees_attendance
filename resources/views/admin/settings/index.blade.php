@@ -18,14 +18,23 @@
                 <h5 class="text-lg font-semibold dark:text-white-light">Academy Branding</h5>
             </div>
             <p class="mb-5 text-xs text-white-dark">
-                The name and logo appear on the login page, sidebar, header, receipts and WhatsApp messages.
+                The <b>software name</b> is the name of this app — on the sign-in page, sidebar, browser tab and the installed
+                app. The <b>academy name</b> and logo go on bills, receipts and WhatsApp messages.
             </p>
 
             <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data"
                 class="space-y-5" x-data="{ logoPreview: @js($logoUrl), removeLogo: false }">
                 @csrf @method('PUT')
 
-                <x-admin.field label="Academy Name" name="academy_name" :required="true">
+                <x-admin.field label="Software Name" name="software_name" :required="true"
+                    hint="Shown on the sign-in page, sidebar, browser tab and as the installed app's name">
+                    <input type="text" name="software_name" id="software_name" class="text-base font-semibold form-input"
+                        value="{{ old('software_name', $settings['software_name']) }}" required maxlength="60"
+                        placeholder="MCA Management" />
+                </x-admin.field>
+
+                <x-admin.field label="Academy Name" name="academy_name" :required="true"
+                    hint="Printed on bills, receipts and WhatsApp messages">
                     <input type="text" name="academy_name" id="academy_name" class="text-base font-semibold form-input"
                         value="{{ old('academy_name', $settings['academy_name']) }}" required maxlength="100" />
                 </x-admin.field>

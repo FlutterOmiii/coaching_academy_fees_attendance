@@ -27,16 +27,17 @@ class PwaTest extends TestCase
         ]);
     }
 
-    public function test_manifest_is_installable_and_uses_the_academy_name(): void
+    public function test_manifest_is_installable_and_uses_the_software_name(): void
     {
         Setting::put('academy_name', 'Mumbai Cricket Academy');
+        Setting::put('software_name', 'MCA Management');
 
         $response = $this->get('/manifest.webmanifest')->assertOk();
 
         $this->assertStringContainsString('application/manifest+json', $response->headers->get('Content-Type'));
         $response->assertJson([
-            'name' => 'Mumbai Cricket Academy',
-            'short_name' => 'Mumbai Cricket',
+            'name' => 'MCA Management', // the app's name — not the academy's
+            'short_name' => 'MCA Management',
             'display' => 'standalone',
             'start_url' => '/admin/dashboard',
             'scope' => '/admin/',
